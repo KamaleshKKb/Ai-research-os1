@@ -1,0 +1,6 @@
+{
+  "name": "AI Research OS",
+  "description": "Persistent AI research and decision-support workspace with memory, evidence cross-checking, monitoring, and safe actions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

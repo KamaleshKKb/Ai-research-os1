@@ -1,0 +1,307 @@
+package com.example
+
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ui.components.*
+import com.example.ui.screens.*
+import com.example.ui.screens.monitoring.IntelligenceReportModal
+import com.example.ui.theme.MyApplicationTheme
+import com.example.ui.theme.SlateBorder
+import com.example.ui.viewmodel.MainViewModel
+import com.example.ui.viewmodel.NavigationTab
+
+class MainActivity : ComponentActivity() {
+    private val viewModel: MainViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        setContent {
+            MyApplicationTheme {
+                AiResearchOsApp(viewModel = viewModel)
+            }
+        }
+    }
+}
+
+@Composable
+fun AiResearchOsApp(viewModel: MainViewModel) {
+    val context = LocalContext.current
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val userProfile by viewModel.userProfile.collectAsStateWithLifecycle()
+    val activeProjects by viewModel.activeProjects.collectAsStateWithLifecycle()
+    val allReports by viewModel.allReports.collectAsStateWithLifecycle()
+    val allClaims by viewModel.allClaims.collectAsStateWithLifecycle()
+    val allSources by viewModel.allSources.collectAsStateWithLifecycle()
+    val allMemories by viewModel.allMemories.collectAsStateWithLifecycle()
+    val allDecisions by viewModel.allDecisions.collectAsStateWithLifecycle()
+    val allMonitoring by viewModel.allMonitoring.collectAsStateWithLifecycle()
+    val allMonitoringTopics by viewModel.allMonitoringTopics.collectAsStateWithLifecycle()
+    val allChanges by viewModel.allChanges.collectAsStateWithLifecycle()
+    val allNotifications by viewModel.allNotifications.collectAsStateWithLifecycle()
+    val unreadNotificationsCount by viewModel.unreadNotificationsCount.collectAsStateWithLifecycle()
+    val allAudits by viewModel.allAudits.collectAsStateWithLifecycle()
+
+    var prefillTopicTitle by remember { mutableStateOf("") }
+    var prefillTopicReason by remember { mutableStateOf("") }
+    var prefillTopicDecisionId by remember { mutableStateOf("") }
+
+    val activeProject = activeProjects.firstOrNull { it.id == uiState.selectedProjectId }
+        ?: activeProjects.firstOrNull()
+
+    // Show toast messages
+    LaunchedEffect(uiState.toastMessage) {
+        uiState.toastMessage?.let { msg ->
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            viewModel.clearToast()
+        }
+    }
+
+    // Modal dialogs
+    uiState.pendingSafeAction?.let { audit ->
+        SafeActionConfirmationDialog(
+            audit = audit,
+            onConfirm = { viewModel.confirmSafeAction(true) },
+            onDismiss = { viewModel.confirmSafeAction(false) }
+        )
+    }
+
+    uiState.selectedClaim?.let { claim ->
+        ClaimInspectionDialog(
+            claim = claim,
+            sources = allSources,
+            onDismiss = { viewModel.selectClaim(null) }
+        )
+    }
+
+    if (uiState.showIntelligenceReportDialog) {
+        IntelligenceReportModal(
+            report = uiState.intelligenceReport,
+            onDismiss = { viewModel.closeIntelligenceReport() }
+        )
+    }
+
+    Scaffold(
+        topBar = {
+            AppTopBar(
+                activeProject = activeProject,
+                allProjects = activeProjects,
+                onSelectProject = { viewModel.selectProject(it) },
+                onOpenSettings = { viewModel.switchTab(NavigationTab.SETTINGS) }
+            )
+        },
+        bottomBar = {
+            NavigationBar(
+                containerColor = MaterialTheme.colorScheme.surface,
+                tonalElevation = 8.dp,
+                modifier = Modifier.testTag("main_navigation_bar")
+            ) {
+                NavigationBarItem(
+                    selected = uiState.currentTab == NavigationTab.DASHBOARD,
+                    onClick = { viewModel.switchTab(NavigationTab.DASHBOARD) },
+                    icon = { Icon(Icons.Default.Dashboard, contentDescription = "Overview") },
+                    label = { Text("Overview", fontSize = 10.sp) },
+                    modifier = Modifier.testTag("nav_dashboard")
+                )
+                NavigationBarItem(
+                    selected = uiState.currentTab == NavigationTab.RESEARCH,
+                    onClick = { viewModel.switchTab(NavigationTab.RESEARCH) },
+                    icon = { Icon(Icons.Default.Search, contentDescription = "Research") },
+                    label = { Text("Research", fontSize = 10.sp) },
+                    modifier = Modifier.testTag("nav_research")
+                )
+                NavigationBarItem(
+                    selected = uiState.currentTab == NavigationTab.EVIDENCE,
+                    onClick = { viewModel.switchTab(NavigationTab.EVIDENCE) },
+                    icon = { Icon(Icons.Default.VerifiedUser, contentDescription = "Evidence") },
+                    label = { Text("Evidence", fontSize = 10.sp) },
+                    modifier = Modifier.testTag("nav_evidence")
+                )
+                NavigationBarItem(
+                    selected = uiState.currentTab == NavigationTab.MEMORY,
+                    onClick = { viewModel.switchTab(NavigationTab.MEMORY) },
+                    icon = { Icon(Icons.Default.Memory, contentDescription = "Memory") },
+                    label = { Text("Memory", fontSize = 10.sp) },
+                    modifier = Modifier.testTag("nav_memory")
+                )
+                NavigationBarItem(
+                    selected = uiState.currentTab == NavigationTab.MONITORING,
+                    onClick = { viewModel.switchTab(NavigationTab.MONITORING) },
+                    icon = { Icon(Icons.Default.Sensors, contentDescription = "Monitoring") },
+                    label = { Text("Monitor", fontSize = 10.sp) },
+                    modifier = Modifier.testTag("nav_monitoring")
+                )
+                NavigationBarItem(
+                    selected = uiState.currentTab == NavigationTab.DECISIONS,
+                    onClick = { viewModel.switchTab(NavigationTab.DECISIONS) },
+                    icon = { Icon(Icons.Default.Balance, contentDescription = "Decisions") },
+                    label = { Text("Decisions", fontSize = 10.sp) },
+                    modifier = Modifier.testTag("nav_decisions")
+                )
+            }
+        },
+        modifier = Modifier.fillMaxSize()
+    ) { innerPadding ->
+        Box(modifier = Modifier.padding(innerPadding)) {
+            when (uiState.currentTab) {
+                NavigationTab.DASHBOARD -> DashboardScreen(
+                    activeProject = activeProject,
+                    reports = allReports,
+                    memories = allMemories,
+                    claims = allClaims,
+                    monitoring = allMonitoring,
+                    decisions = allDecisions,
+                    audits = allAudits,
+                    monitoringTopics = allMonitoringTopics,
+                    changes = allChanges,
+                    unreadAlertsCount = unreadNotificationsCount,
+                    onNavigateTab = { viewModel.switchTab(it) },
+                    onSelectReport = { viewModel.selectReport(it) },
+                    onQuickSearch = { viewModel.startResearch(it) }
+                )
+                NavigationTab.RESEARCH -> ResearchScreen(
+                    currentReport = uiState.selectedReport,
+                    allReports = allReports,
+                    claims = allClaims,
+                    sources = allSources,
+                    isResearching = uiState.isResearching,
+                    researchProgressMessage = uiState.researchProgressMessage,
+                    pipelineProgress = uiState.pipelineProgress,
+                    onStartResearch = { viewModel.startResearch(it) },
+                    onSelectReport = { viewModel.selectReport(it) },
+                    onSelectClaim = { viewModel.selectClaim(it) },
+                    onRequestSafeAction = { lvl, type, desc, payload ->
+                        viewModel.requestSafeAction(lvl, type, desc, payload)
+                    },
+                    onMonitorReport = { report ->
+                        prefillTopicTitle = report.query
+                        prefillTopicReason = "Surveillance triggered from research: ${report.executiveSummary.take(120)}"
+                        prefillTopicDecisionId = ""
+                        viewModel.switchTab(NavigationTab.MONITORING)
+                    }
+                )
+                NavigationTab.PROJECTS -> ProjectsScreen(
+                    activeProjectId = activeProject?.id,
+                    projects = activeProjects,
+                    onSelectProject = { viewModel.selectProject(it) },
+                    onCreateProject = { name, desc, ind, goal ->
+                        viewModel.createProject(name, desc, ind, goal)
+                    }
+                )
+                NavigationTab.MEMORY -> MemoryScreen(
+                    memories = allMemories,
+                    pendingCandidates = uiState.pendingMemoryCandidates,
+                    searchQuery = uiState.memorySearchQuery,
+                    selectedFilterTab = uiState.memoryFilterTab,
+                    activeProjectName = activeProject?.name ?: "Active Project",
+                    onSearchQueryChange = { viewModel.setMemorySearchQuery(it) },
+                    onFilterTabChange = { viewModel.setMemoryFilterTab(it) },
+                    onConfirmCandidate = { viewModel.confirmMemoryCandidate(it) },
+                    onDismissCandidate = { viewModel.dismissMemoryCandidate(it.id) },
+                    onAddMemory = { content, type, imp, conf, tags ->
+                        viewModel.addMemory(content, type, imp, conf, tags)
+                    },
+                    onUpdateMemory = { viewModel.updateMemory(it) },
+                    onMarkOutdated = { viewModel.markMemoryOutdated(it) },
+                    onToggleInvalidate = { viewModel.toggleMemoryInvalidated(it) },
+                    onDeleteMemory = { viewModel.deleteMemory(it) },
+                    onClearProjectMemories = {
+                        activeProject?.let { viewModel.clearProjectMemories(it.id) }
+                    },
+                    onClearAllPersonalMemories = { viewModel.clearAllUserMemories() },
+                    onTestDetectCandidate = { viewModel.detectCandidatesFromText(it) },
+                    onMonitorMemory = { mem ->
+                        prefillTopicTitle = mem.content.take(80)
+                        prefillTopicReason = "Surveillance to watch memory assumption validity"
+                        prefillTopicDecisionId = ""
+                        viewModel.switchTab(NavigationTab.MONITORING)
+                    }
+                )
+                NavigationTab.EVIDENCE -> EvidenceScreen(
+                    claims = allClaims,
+                    sources = allSources,
+                    onSelectClaim = { viewModel.selectClaim(it) }
+                )
+                NavigationTab.MONITORING -> MonitoringScreen(
+                    topics = allMonitoringTopics,
+                    changes = allChanges,
+                    notifications = allNotifications,
+                    unreadAlertsCount = unreadNotificationsCount,
+                    claims = allClaims,
+                    decisions = allDecisions,
+                    isCheckRunning = uiState.isMonitoringCheckRunning,
+                    onTriggerCheck = { topic, simContradiction ->
+                        viewModel.triggerSurveillanceCheck(topic, simContradiction)
+                    },
+                    onTogglePause = { viewModel.toggleTopicPause(it) },
+                    onPauseAll = { viewModel.pauseAllMonitoring() },
+                    onResumeAll = { viewModel.resumeAllMonitoring() },
+                    onDeleteTopic = { viewModel.deleteMonitoringTopic(it) },
+                    onCreateTopic = { top, desc, reas, prio, freq, kw, decId ->
+                        viewModel.createMonitoringTopic(top, desc, reas, prio, freq, kw, decId)
+                        prefillTopicTitle = ""
+                        prefillTopicReason = ""
+                        prefillTopicDecisionId = ""
+                    },
+                    onMarkNotificationRead = { viewModel.markNotificationRead(it) },
+                    onNotificationActionTaken = { viewModel.markNotificationActionTaken(it) },
+                    onDeleteNotification = { viewModel.deleteNotification(it) },
+                    onClearAllNotifications = { viewModel.clearAllNotifications() },
+                    onOpenIntelligenceReport = { viewModel.openIntelligenceReport() },
+                    prefillTitle = prefillTopicTitle,
+                    prefillReason = prefillTopicReason,
+                    prefillDecisionId = prefillTopicDecisionId
+                )
+                NavigationTab.DECISIONS -> DecisionsScreen(
+                    decisions = allDecisions,
+                    onCreateDecision = { title, q, opt, rec, ass, unc ->
+                        viewModel.createDecision(title, q, opt, rec, ass, unc)
+                    },
+                    onUpdateStatus = { id, status ->
+                        viewModel.updateDecisionStatus(id, status)
+                    },
+                    onMonitorDecision = { dec ->
+                        prefillTopicTitle = dec.title
+                        prefillTopicReason = "Autonomous surveillance on assumptions: ${dec.assumptions}"
+                        prefillTopicDecisionId = dec.id
+                        viewModel.switchTab(NavigationTab.MONITORING)
+                    }
+                )
+                NavigationTab.SETTINGS -> SettingsScreen(
+                    profile = userProfile,
+                    onUpdateProfile = { viewModel.updateUserProfile(it) },
+                    onClearMemories = {
+                        activeProject?.let { viewModel.clearProjectMemories(it.id) }
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun Greeting(name: String, modifier: Modifier = Modifier) {
+    Text(text = "Hello $name!", modifier = modifier)
+}
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+fun GreetingPreview() {
+    MyApplicationTheme { Greeting("Android") }
+}
+
