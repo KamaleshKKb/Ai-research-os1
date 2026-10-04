@@ -151,7 +151,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun startResearch(query: String) {
+    fun startResearch(query: String) {// ─── Intent Check (greeting, meta, smalltalk, followup হ্যান্ডেল) ───
+    val intentResult = com.example.services.IntentClassifier.classify(query)
+    when (intentResult.intent) {
+        com.example.services.IntentType.GREETING,
+            com.example.services.IntentType.META,
+                com.example.services.IntentType.SMALLTALK,
+                    com.example.services.IntentType.FOLLOWUP -> {
+                            _uiState.update { it.copy(toastMessage = com.example.services.GreetingResponses.replyFor(intentResult.intent)) }
+                                    return
+                                        }
+                                            else -> { /* স্বাভাবিক রিসার্চ চলবে */ }
+                                            }
+                                            // ─── End Intent Check ───
         val currentProjectId = _uiState.value.selectedProjectId ?: activeProjects.value.firstOrNull()?.id
         if (currentProjectId == null) {
             _uiState.update { it.copy(toastMessage = "Please select or create a project first.") }
