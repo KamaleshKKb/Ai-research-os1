@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_tagline">এআই রিসার্চ ও ডিসিশন সাপোর্ট</string>
+
+    <string name="nav_overview">ওভারভিউ</string>
+    <string name="nav_research">রিসার্চ</string>
+    <string name="nav_evidence">প্রমাণ</string>
+    <string name="nav_memory">স্মৃতি</string>
+    <string name="nav_monitor">নজরদারি</string>
+    <string name="nav_decisions">সিদ্ধান্ত</string>
+
+    <string name="dashboard_headline">পৃথিবী রিসার্চ করুন।</string>
+    <string name="dashboard_subline">গুরুত্বপূর্ণ তথ্য মনে রাখুন।</string>
+    <string name="dashboard_tagline">ভালো সিদ্ধান্ত নিন।</string>
+
+    <string name="verified_claims">যাচাইকৃত দাবি</string>
+    <string name="codified_memories">সংরক্ষিত স্মৃতি</string>
+    <string name="active_surveillance">সক্রিয় নজরদারি</string>
+    <string name="unread_drift_alerts">অপঠিত পরিবর্তন</string>
+
+    <string name="recent_research">সাম্প্রতিক রিসার্চ</string>
+    <string name="view_all">সব দেখুন</string>
+
+    <string name="research_placeholder">রিসার্চ প্রশ্ন বা হাইপোথিসিস লিখুন...</string>
+    <string name="execute_research">রিসার্চ শুরু করুন</string>
+    <string name="sample_inquiries">নমুনা রিসার্চ প্রশ্ন</string>
+
+    <string name="status_analyzing">বিশ্লেষণ চলছে...</string>
+    <string name="status_searching">সোর্স খোঁজা হচ্ছে...</string>
+    <string name="status_reading">সোর্স পড়া হচ্ছে...</string>
+    <string name="status_verifying">প্রমাণ যাচাই হচ্ছে...</string>
+    <string name="status_synthesizing">সংশ্লেষণ চলছে...</string>
+    <string name="status_completed">রিসার্চ সম্পন্ন</string>
+
+    <string name="evidence_synthesis">প্রমাণ সংশ্লেষণ</string>
+    <string name="confidence_label">নিশ্চয়তা</string>
+    <string name="establish_monitoring">এই বিষয়ে নজরদারি চালু করুন</string>
+    <string name="research_pipeline_audit">রিসার্চ পাইপলাইন ট্রেস ও অডিট</string>
+    <string name="executive_summary">নির্বাহী সারসংক্ষেপ</string>
+    <string name="key_findings">মূল ফলাফল ও প্রাথমিক সোর্স</string>
+
+    <string name="settings_title">সেটিংস</string>
+    <string name="settings_language">ভাষা</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_bangla">বাংলা</string>
+    <string name="settings_language_system">সিস্টেম অনুযায়ী</string>
+
+    <string name="about_app">অ্যাপ সম্পর্কে</string>
+    <string name="built_by">নির্মাতা: Kamalesh Barman</string>
+</resources>

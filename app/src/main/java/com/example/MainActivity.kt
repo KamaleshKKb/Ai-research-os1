@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -114,43 +115,43 @@ fun AiResearchOsApp(viewModel: MainViewModel) {
                 NavigationBarItem(
                     selected = uiState.currentTab == NavigationTab.DASHBOARD,
                     onClick = { viewModel.switchTab(NavigationTab.DASHBOARD) },
-                    icon = { Icon(Icons.Default.Dashboard, contentDescription = "Overview") },
-                    label = { Text("Overview", fontSize = 10.sp) },
+                    icon = { Icon(Icons.Default.Dashboard, contentDescription = stringResource(R.string.nav_overview)) },
+                    label = { Text(stringResource(R.string.nav_overview), fontSize = 10.sp) },
                     modifier = Modifier.testTag("nav_dashboard")
                 )
                 NavigationBarItem(
                     selected = uiState.currentTab == NavigationTab.RESEARCH,
                     onClick = { viewModel.switchTab(NavigationTab.RESEARCH) },
-                    icon = { Icon(Icons.Default.Search, contentDescription = "Research") },
-                    label = { Text("Research", fontSize = 10.sp) },
+                    icon = { Icon(Icons.Default.Search, contentDescription = stringResource(R.string.nav_research)) },
+                    label = { Text(stringResource(R.string.nav_research), fontSize = 10.sp) },
                     modifier = Modifier.testTag("nav_research")
                 )
                 NavigationBarItem(
                     selected = uiState.currentTab == NavigationTab.EVIDENCE,
                     onClick = { viewModel.switchTab(NavigationTab.EVIDENCE) },
-                    icon = { Icon(Icons.Default.VerifiedUser, contentDescription = "Evidence") },
-                    label = { Text("Evidence", fontSize = 10.sp) },
+                    icon = { Icon(Icons.Default.VerifiedUser, contentDescription = stringResource(R.string.nav_evidence)) },
+                    label = { Text(stringResource(R.string.nav_evidence), fontSize = 10.sp) },
                     modifier = Modifier.testTag("nav_evidence")
                 )
                 NavigationBarItem(
                     selected = uiState.currentTab == NavigationTab.MEMORY,
                     onClick = { viewModel.switchTab(NavigationTab.MEMORY) },
-                    icon = { Icon(Icons.Default.Memory, contentDescription = "Memory") },
-                    label = { Text("Memory", fontSize = 10.sp) },
+                    icon = { Icon(Icons.Default.Memory, contentDescription = stringResource(R.string.nav_memory)) },
+                    label = { Text(stringResource(R.string.nav_memory), fontSize = 10.sp) },
                     modifier = Modifier.testTag("nav_memory")
                 )
                 NavigationBarItem(
                     selected = uiState.currentTab == NavigationTab.MONITORING,
                     onClick = { viewModel.switchTab(NavigationTab.MONITORING) },
-                    icon = { Icon(Icons.Default.Sensors, contentDescription = "Monitoring") },
-                    label = { Text("Monitor", fontSize = 10.sp) },
+                    icon = { Icon(Icons.Default.Sensors, contentDescription = stringResource(R.string.nav_monitor)) },
+                    label = { Text(stringResource(R.string.nav_monitor), fontSize = 10.sp) },
                     modifier = Modifier.testTag("nav_monitoring")
                 )
                 NavigationBarItem(
                     selected = uiState.currentTab == NavigationTab.DECISIONS,
                     onClick = { viewModel.switchTab(NavigationTab.DECISIONS) },
-                    icon = { Icon(Icons.Default.Balance, contentDescription = "Decisions") },
-                    label = { Text("Decisions", fontSize = 10.sp) },
+                    icon = { Icon(Icons.Default.Balance, contentDescription = stringResource(R.string.nav_decisions)) },
+                    label = { Text(stringResource(R.string.nav_decisions), fontSize = 10.sp) },
                     modifier = Modifier.testTag("nav_decisions")
                 )
             }

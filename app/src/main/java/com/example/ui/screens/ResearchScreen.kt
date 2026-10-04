@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,12 +21,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.ai.research.PipelineProgressState
 import com.example.ai.research.PipelineStage
 import com.example.data.model.*
+import com.example.services.VoiceInputHelper
 import com.example.ui.components.ConfidenceGauge
 import com.example.ui.theme.*
 
@@ -47,6 +52,15 @@ fun ResearchScreen(
     var searchQuery by remember { mutableStateOf("") }
     var showTraceDetails by remember { mutableStateOf(false) }
     val reportToDisplay = currentReport ?: allReports.firstOrNull()
+
+    val speechLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val recognizedText = VoiceInputHelper.extractText(result.resultCode, result.data)
+        if (!recognizedText.isNullOrBlank()) {
+            searchQuery = recognizedText
+        }
+    }
 
     LazyColumn(
         modifier = modifier
@@ -83,20 +97,44 @@ fun ResearchScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
-                    OutlinedTextField(
-                        value = searchQuery,
-                        onValueChange = { searchQuery = it },
-                        placeholder = { Text("Enter research question or market hypothesis...") },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("research_query_input"),
-                        shape = RoundedCornerShape(12.dp),
-                        enabled = !isResearching
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = { searchQuery = it },
+                            placeholder = { Text(stringResource(R.string.research_placeholder)) },
+                            trailingIcon = {
+                                IconButton(
+                                    onClick = {
+                                        try {
+                                            speechLauncher.launch(VoiceInputHelper.createSpeechIntent())
+                                        } catch (_: Exception) {
+                                        }
+                                    },
+                                    enabled = !isResearching,
+                                    modifier = Modifier.testTag("voice_input_button")
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Mic,
+                                        contentDescription = "Voice Input",
+                                        tint = CyanAccent
+                                    )
+                                }
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("research_query_input"),
+                            shape = RoundedCornerShape(12.dp),
+                            enabled = !isResearching
+                        )
+                    }
 
                     // 5 Guided Preset Queries
                     Text(
-                        text = "Sample Research Inquiries:",
+                        text = stringResource(R.string.sample_inquiries),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -150,7 +188,7 @@ fun ResearchScreen(
                         ) {
                             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Execute Research Pipeline")
+                            Text(stringResource(R.string.execute_research))
                         }
                     }
                 }
@@ -180,13 +218,27 @@ fun ResearchScreen(
                                 modifier = Modifier.size(24.dp)
                             )
                             Column(modifier = Modifier.weight(1f)) {
+                                val localizedStageTitle = when (pipelineProgress?.currentStage) {
+                                    PipelineStage.INTENT_ANALYSIS,
+                                    PipelineStage.RESEARCH_PLAN -> stringResource(R.string.status_analyzing)
+                                    PipelineStage.SEARCH_QUERIES,
+                                    PipelineStage.WEB_SEARCH -> stringResource(R.string.status_searching)
+                                    PipelineStage.SOURCE_COLLECTION,
+                                    PipelineStage.SOURCE_DEDUPLICATION,
+                                    PipelineStage.PASSAGE_EXTRACTION -> stringResource(R.string.status_reading)
+                                    PipelineStage.CLAIM_EXTRACTION,
+                                    PipelineStage.EVIDENCE_MAPPING,
+                                    PipelineStage.CROSS_CHECKING -> stringResource(R.string.status_verifying)
+                                    PipelineStage.FINAL_SYNTHESIS -> stringResource(R.string.status_synthesizing)
+                                    null -> stringResource(R.string.status_analyzing)
+                                }
                                 Text(
-                                    text = pipelineProgress?.currentStage?.title ?: "Orchestrating Research...",
+                                    text = localizedStageTitle,
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                     color = CyanAccent
                                 )
                                 Text(
-                                    text = pipelineProgress?.stageMessage ?: researchProgressMessage,
+                                    text = pipelineProgress?.stageMessage ?: researchProgressMessage.ifBlank { stringResource(R.string.status_analyzing) },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -291,7 +343,7 @@ fun ResearchScreen(
                                 shape = RoundedCornerShape(4.dp)
                             ) {
                                 Text(
-                                    text = "EVIDENCE SYNTHESIS",
+                                    text = stringResource(R.string.evidence_synthesis),
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontWeight = FontWeight.Bold,
                                         color = EmeraldVerified
@@ -320,7 +372,7 @@ fun ResearchScreen(
                             ) {
                                 Icon(Icons.Default.Sensors, contentDescription = null, tint = AmberUncertainty, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Establish Persistent Surveillance on this Topic", style = MaterialTheme.typography.labelSmall)
+                                Text(stringResource(R.string.establish_monitoring), style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
@@ -347,7 +399,7 @@ fun ResearchScreen(
                             ) {
                                 Icon(Icons.Default.Tune, contentDescription = null, tint = CyanAccent, modifier = Modifier.size(18.dp))
                                 Text(
-                                    text = "RESEARCH PIPELINE TRACE & AUDIT",
+                                    text = stringResource(R.string.research_pipeline_audit),
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontWeight = FontWeight.Bold,
                                         color = CyanAccent
@@ -398,7 +450,7 @@ fun ResearchScreen(
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text(
-                            text = "EXECUTIVE SUMMARY",
+                            text = stringResource(R.string.executive_summary),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 color = CyanAccent
@@ -423,7 +475,7 @@ fun ResearchScreen(
                 ) {
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = "KEY FINDINGS & PRIMARY CITATIONS",
+                            text = stringResource(R.string.key_findings),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 color = EmeraldVerified

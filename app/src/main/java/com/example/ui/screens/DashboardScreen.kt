@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,11 +20,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.data.model.*
+import com.example.services.VoiceInputHelper
 import com.example.ui.components.ConfidenceGauge
 import com.example.ui.components.MetricCard
 import com.example.ui.theme.*
@@ -46,6 +51,15 @@ fun DashboardScreen(
     modifier: Modifier = Modifier
 ) {
     var quickQuery by remember { mutableStateOf("") }
+
+    val speechLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val recognizedText = VoiceInputHelper.extractText(result.resultCode, result.data)
+        if (!recognizedText.isNullOrBlank()) {
+            quickQuery = recognizedText
+        }
+    }
 
     LazyColumn(
         modifier = modifier
@@ -86,7 +100,7 @@ fun DashboardScreen(
                     }
 
                     Text(
-                        text = "Research the world.\nRemember what matters.\nMake better decisions.",
+                        text = "${stringResource(R.string.dashboard_headline)}\n${stringResource(R.string.dashboard_subline)}\n${stringResource(R.string.dashboard_tagline)}",
                         style = MaterialTheme.typography.headlineSmall.copy(
                             fontWeight = FontWeight.Bold,
                             lineHeight = 28.sp
@@ -105,21 +119,34 @@ fun DashboardScreen(
                         onValueChange = { quickQuery = it },
                         placeholder = {
                             Text(
-                                "Ask research question (e.g. AI education market in Bangladesh 2026-2030)...",
+                                stringResource(R.string.research_placeholder),
                                 style = MaterialTheme.typography.bodySmall
                             )
                         },
                         trailingIcon = {
-                            IconButton(
-                                onClick = {
-                                    if (quickQuery.isNotBlank()) {
-                                        onQuickSearch(quickQuery)
-                                        quickQuery = ""
-                                    }
-                                },
-                                modifier = Modifier.testTag("dashboard_research_btn")
-                            ) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Execute Research", tint = CyanAccent)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(
+                                    onClick = {
+                                        try {
+                                            speechLauncher.launch(VoiceInputHelper.createSpeechIntent())
+                                        } catch (_: Exception) {
+                                        }
+                                    },
+                                    modifier = Modifier.testTag("dashboard_voice_btn")
+                                ) {
+                                    Icon(Icons.Default.Mic, contentDescription = "Voice Input", tint = CyanAccent)
+                                }
+                                IconButton(
+                                    onClick = {
+                                        if (quickQuery.isNotBlank()) {
+                                            onQuickSearch(quickQuery)
+                                            quickQuery = ""
+                                        }
+                                    },
+                                    modifier = Modifier.testTag("dashboard_research_btn")
+                                ) {
+                                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = stringResource(R.string.execute_research), tint = CyanAccent)
+                                }
                             }
                         },
                         singleLine = true,
@@ -139,14 +166,14 @@ fun DashboardScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 MetricCard(
-                    label = "Verified Claims",
+                    label = stringResource(R.string.verified_claims),
                     value = "${claims.size}",
                     icon = Icons.Default.VerifiedUser,
                     iconColor = EmeraldVerified,
                     modifier = Modifier.weight(1f)
                 )
                 MetricCard(
-                    label = "Codified Memories",
+                    label = stringResource(R.string.codified_memories),
                     value = "${memories.filter { !it.isInvalidated }.size}",
                     icon = Icons.Default.Memory,
                     iconColor = IndigoMemory,
@@ -162,14 +189,14 @@ fun DashboardScreen(
             ) {
                 val activeCount = monitoringTopics.count { it.status == "active" }.coerceAtLeast(monitoring.size)
                 MetricCard(
-                    label = "Active Surveillance",
+                    label = stringResource(R.string.active_surveillance),
                     value = "$activeCount",
                     icon = Icons.Default.Sensors,
                     iconColor = AmberUncertainty,
                     modifier = Modifier.weight(1f)
                 )
                 MetricCard(
-                    label = if (unreadAlertsCount > 0) "Unread Drift Alerts" else "Drifts Detected",
+                    label = if (unreadAlertsCount > 0) stringResource(R.string.unread_drift_alerts) else "Drifts Detected",
                     value = if (unreadAlertsCount > 0) "$unreadAlertsCount" else "${changes.size}",
                     icon = if (unreadAlertsCount > 0) Icons.Default.Warning else Icons.Default.Timeline,
                     iconColor = if (unreadAlertsCount > 0) RoseContradicted else CyanAccent,
@@ -186,11 +213,11 @@ fun DashboardScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Recent Research Briefings",
+                    text = stringResource(R.string.recent_research),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
                 )
                 TextButton(onClick = { onNavigateTab(NavigationTab.RESEARCH) }) {
-                    Text("View All", color = CyanAccent)
+                    Text(stringResource(R.string.view_all), color = CyanAccent)
                 }
             }
         }

@@ -1,3 +1,58 @@
 <resources>
     <string name="app_name">AI Research OS</string>
+    <string name="app_tagline">AI Research &amp; Decision Support</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_overview">Overview</string>
+    <string name="nav_research">Research</string>
+    <string name="nav_evidence">Evidence</string>
+    <string name="nav_memory">Memory</string>
+    <string name="nav_monitor">Monitor</string>
+    <string name="nav_decisions">Decisions</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Research the world.</string>
+    <string name="dashboard_subtitle">Remember what matters.</string>
+    <string name="dashboard_headline">Research the world.</string>
+    <string name="dashboard_subline">Remember what matters.</string>
+    <string name="dashboard_tagline">Make better decisions.</string>
+
+    <string name="verified_claims">Verified Claims</string>
+    <string name="codified_memories">Codified Memories</string>
+    <string name="active_surveillance">Active Surveillance</string>
+    <string name="unread_drift_alerts">Unread Drift Alerts</string>
+
+    <string name="recent_research">Recent Research Briefings</string>
+    <string name="view_all">View All</string>
+
+    <!-- Research screen -->
+    <string name="research_placeholder">Ask research question or hypothesis...</string>
+    <string name="execute_research">Execute Research Pipeline</string>
+    <string name="sample_inquiries">Sample Research Inquiries</string>
+
+    <!-- Status -->
+    <string name="status_analyzing">Analyzing...</string>
+    <string name="status_searching">Searching sources...</string>
+    <string name="status_reading">Reading sources...</string>
+    <string name="status_verifying">Verifying evidence...</string>
+    <string name="status_synthesizing">Synthesizing...</string>
+    <string name="status_completed">Research completed</string>
+
+    <!-- Evidence & Synthesis -->
+    <string name="evidence_synthesis">Evidence Synthesis</string>
+    <string name="confidence_label">Confident</string>
+    <string name="establish_monitoring">Establish Persistent Surveillance on this Topic</string>
+    <string name="research_pipeline_audit">Research Pipeline Trace &amp; Audit</string>
+    <string name="executive_summary">Executive Summary</string>
+    <string name="key_findings">Key Findings &amp; Primary Citations</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_bangla">বাংলা</string>
+    <string name="settings_language_system">System Default</string>
+
+    <string name="about_app">About</string>
+    <string name="built_by">Built by Kamalesh Barman</string>
 </resources>

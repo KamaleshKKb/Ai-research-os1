@@ -17,11 +17,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.data.model.ActionAuditEntity
 import com.example.data.model.ClaimEntity
 import com.example.data.model.ProjectEntity
@@ -74,7 +76,7 @@ fun AppTopBar(
 
                 Column {
                     Text(
-                        text = "AI RESEARCH OS",
+                        text = stringResource(R.string.app_name).uppercase(),
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.5.sp,
@@ -161,7 +163,7 @@ fun AppTopBar(
             ) {
                 Icon(
                     imageVector = Icons.Default.AccountCircle,
-                    contentDescription = "User Profile & Settings",
+                    contentDescription = stringResource(R.string.settings_title),
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(28.dp)
                 )
@@ -200,7 +202,7 @@ fun ConfidenceGauge(
                     .background(color)
             )
             Text(
-                text = "$percentage% Confident",
+                text = "$percentage% ${stringResource(R.string.confidence_label)}",
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontWeight = FontWeight.SemiBold,
                     color = color
