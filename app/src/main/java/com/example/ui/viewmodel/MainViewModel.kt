@@ -158,7 +158,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             com.example.services.IntentType.META,
                 com.example.services.IntentType.SMALLTALK,
                     com.example.services.IntentType.FOLLOWUP -> {
-                            _uiState.update { it.copy(toastMessage = com.example.services.GreetingResponses.replyFor(intentResult.intent)) }
+                            _uiState.update { it.copy(toastMessage = com.example.services.GreetingResponses.replyFor(intentResult.intent, getApplication<Application>())) }
                                     return
                                         }
                                             else -> { /* স্বাভাবিক রিসার্চ চলবে */ }
