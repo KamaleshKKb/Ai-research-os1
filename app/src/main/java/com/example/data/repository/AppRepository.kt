@@ -201,7 +201,11 @@ class AppRepository(
         sourcesToWatch: String = "",
         relatedDecisionIds: String = "",
         relatedClaimIds: String = "",
-        userId: String = "default_user"
+        userId: String = "default_user",
+        category: String = "MARKET",
+        competitorWebsite: String? = null,
+        threatLevel: String? = null,
+        industry: String? = null
     ): MonitoringTopicEntity = withContext(Dispatchers.IO) {
         val topicEntity = MonitoringTopicEntity(
             userId = userId,
@@ -216,7 +220,11 @@ class AppRepository(
             relatedDecisionIds = relatedDecisionIds,
             relatedClaimIds = relatedClaimIds,
             status = "active",
-            nextCheckAt = monitoringEngine.computeNextCheckTime(frequency)
+            nextCheckAt = monitoringEngine.computeNextCheckTime(frequency),
+            category = category,
+            competitorWebsite = competitorWebsite,
+            threatLevel = threatLevel,
+            industry = industry
         )
         db.monitoringTopicDao().insertTopic(topicEntity)
         topicEntity

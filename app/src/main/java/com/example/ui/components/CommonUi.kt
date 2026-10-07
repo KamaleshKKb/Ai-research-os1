@@ -37,6 +37,7 @@ fun AppTopBar(
     allProjects: List<ProjectEntity>,
     onSelectProject: (String) -> Unit,
     onOpenSettings: () -> Unit,
+    onOpenCompetitors: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var expandedProjectDropdown by remember { mutableStateOf(false) }
@@ -154,19 +155,43 @@ fun AppTopBar(
                 }
             }
 
-            // User / Settings shortcut
-            IconButton(
-                onClick = onOpenSettings,
-                modifier = Modifier
-                    .size(40.dp)
-                    .testTag("settings_button")
+            // Competitors & User / Settings shortcuts
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Default.AccountCircle,
-                    contentDescription = stringResource(R.string.settings_title),
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(28.dp)
-                )
+                TextButton(
+                    onClick = onOpenCompetitors,
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                    modifier = Modifier.testTag("competitors_button")
+                ) {
+                    Text(
+                        text = "🎯",
+                        fontSize = 14.sp
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "Competitors",
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            color = CyanAccent
+                        )
+                    )
+                }
+
+                IconButton(
+                    onClick = onOpenSettings,
+                    modifier = Modifier
+                        .size(40.dp)
+                        .testTag("settings_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.AccountCircle,
+                        contentDescription = stringResource(R.string.settings_title),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
             }
         }
     }

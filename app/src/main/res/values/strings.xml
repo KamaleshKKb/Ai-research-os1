@@ -55,4 +55,25 @@
 
     <string name="about_app">About</string>
     <string name="built_by">Built by Kamalesh Barman</string>
+
+    <!-- Competitor Tracker -->
+    <string name="competitor_tracker">Competitor Tracker</string>
+    <string name="add_competitor">Add Competitor</string>
+    <string name="company_name">Company Name</string>
+    <string name="industry">Industry</string>
+    <string name="threat_level">Threat Level</string>
+    <string name="track_competitor">Track Competitor</string>
+    <string name="no_competitors_yet">No competitors tracked yet</string>
+    <string name="view_changes">View Changes</string>
+
+    <!-- PDF Export -->
+    <string name="export_pdf">Export PDF</string>
+    <string name="pdf_saved">PDF saved successfully</string>
+    <string name="pdf_failed">Failed to create PDF</string>
+    <string name="share_pdf">Share PDF</string>
+
+    <!-- Notifications -->
+    <string name="channel_competitor_alerts">Competitor Alerts</string>
+    <string name="notification_competitor_update">Competitor Update</string>
+    <string name="notification_tap_to_view">Tap to view changes</string>
 </resources>

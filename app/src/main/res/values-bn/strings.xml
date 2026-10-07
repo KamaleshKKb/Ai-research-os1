@@ -47,4 +47,25 @@
 
     <string name="about_app">অ্যাপ সম্পর্কে</string>
     <string name="built_by">নির্মাতা: Kamalesh Barman</string>
+
+    <!-- Competitor Tracker -->
+    <string name="competitor_tracker">কম্পিটিটর ট্র্যাকার</string>
+    <string name="add_competitor">কম্পিটিটর যোগ করুন</string>
+    <string name="company_name">কোম্পানির নাম</string>
+    <string name="industry">শিল্প</string>
+    <string name="threat_level">হুমকির মাত্রা</string>
+    <string name="track_competitor">কম্পিটিটর ট্র্যাক করুন</string>
+    <string name="no_competitors_yet">এখনো কোনো কম্পিটিটর ট্র্যাক করা হয়নি</string>
+    <string name="view_changes">পরিবর্তন দেখুন</string>
+
+    <!-- PDF Export -->
+    <string name="export_pdf">পিডিএফ এক্সপোর্ট করুন</string>
+    <string name="pdf_saved">পিডিএফ সফলভাবে সেভ হয়েছে</string>
+    <string name="pdf_failed">পিডিএফ তৈরি করা যায়নি</string>
+    <string name="share_pdf">পিডিএফ শেয়ার করুন</string>
+
+    <!-- Notifications -->
+    <string name="channel_competitor_alerts">কম্পিটিটর অ্যালার্ট</string>
+    <string name="notification_competitor_update">কম্পিটিটর আপডেট</string>
+    <string name="notification_tap_to_view">পরিবর্তন দেখতে ট্যাপ করুন</string>
 </resources>

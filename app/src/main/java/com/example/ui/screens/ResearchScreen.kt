@@ -47,6 +47,7 @@ fun ResearchScreen(
     onSelectClaim: (ClaimEntity) -> Unit,
     onRequestSafeAction: (Int, String, String, String) -> Unit,
     onMonitorReport: ((ResearchReportEntity) -> Unit)? = null,
+    onExportPdf: ((String) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var searchQuery by remember { mutableStateOf("") }
@@ -351,7 +352,24 @@ fun ResearchScreen(
                                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                 )
                             }
-                            ConfidenceGauge(score = reportToDisplay.confidenceScore)
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                ConfidenceGauge(score = reportToDisplay.confidenceScore)
+                                if (onExportPdf != null) {
+                                    OutlinedButton(
+                                        onClick = { onExportPdf(reportToDisplay.id) },
+                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                                        modifier = Modifier.testTag("export_pdf_button")
+                                    ) {
+                                        Text(
+                                            text = "📄 " + stringResource(R.string.export_pdf),
+                                            style = MaterialTheme.typography.labelSmall
+                                        )
+                                    }
+                                }
+                            }
                         }
 
                         Text(

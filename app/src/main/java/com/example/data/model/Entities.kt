@@ -179,7 +179,11 @@ data class MonitoringTopicEntity(
     val updatedAt: Long = System.currentTimeMillis(),
     val lastCheckedAt: Long? = null,
     val lastMeaningfulChangeAt: Long? = null,
-    val nextCheckAt: Long? = null
+    val nextCheckAt: Long? = null,
+    val category: String = "MARKET", // e.g., "COMPETITOR", "MARKET", "REGULATION"
+    val competitorWebsite: String? = null,
+    val threatLevel: String? = null, // "LOW", "MEDIUM", "HIGH", "CRITICAL"
+    val industry: String? = null
 )
 
 @Entity(tableName = "monitoring_runs")

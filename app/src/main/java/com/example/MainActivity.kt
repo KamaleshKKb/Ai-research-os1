@@ -1,10 +1,16 @@
 package com.example
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -22,7 +28,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.PeriodicWorkRequestBuilder
+import androidx.work.WorkManager
+import com.example.services.CompetitorCheckWorker
+import com.example.services.NotificationHelper
 import com.example.ui.components.*
 import com.example.ui.screens.*
 import com.example.ui.screens.monitoring.IntelligenceReportModal
@@ -30,17 +42,52 @@ import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.theme.SlateBorder
 import com.example.ui.viewmodel.MainViewModel
 import com.example.ui.viewmodel.NavigationTab
+import java.util.concurrent.TimeUnit
 
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        NotificationHelper.createNotificationChannel(this)
+        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+            "competitor_daily_check",
+            ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequestBuilder<CompetitorCheckWorker>(1, TimeUnit.DAYS).build()
+        )
+        handleNotificationIntent(intent)
         enableEdgeToEdge()
         setContent {
+            val context = LocalContext.current
+            val notificationPermissionLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.RequestPermission(),
+                onResult = { }
+            )
+            LaunchedEffect(Unit) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val hasPermission = ContextCompat.checkSelfPermission(
+                        context,
+                        Manifest.permission.POST_NOTIFICATIONS
+                    ) == PackageManager.PERMISSION_GRANTED
+                    if (!hasPermission) {
+                        notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    }
+                }
+            }
             MyApplicationTheme {
                 AiResearchOsApp(viewModel = viewModel)
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleNotificationIntent(intent)
+    }
+
+    private fun handleNotificationIntent(intent: Intent?) {
+        if (intent?.getStringExtra(NotificationHelper.EXTRA_OPEN_SCREEN) == NotificationHelper.SCREEN_COMPETITORS) {
+            viewModel.switchTab(NavigationTab.COMPETITORS)
         }
     }
 }
@@ -118,7 +165,8 @@ fun AiResearchOsApp(viewModel: MainViewModel) {
                 activeProject = activeProject,
                 allProjects = activeProjects,
                 onSelectProject = { viewModel.selectProject(it) },
-                onOpenSettings = { viewModel.switchTab(NavigationTab.SETTINGS) }
+                onOpenSettings = { viewModel.switchTab(NavigationTab.SETTINGS) },
+                onOpenCompetitors = { viewModel.switchTab(NavigationTab.COMPETITORS) }
             )
         },
         bottomBar = {
@@ -209,6 +257,9 @@ fun AiResearchOsApp(viewModel: MainViewModel) {
                         prefillTopicReason = "Surveillance triggered from research: ${report.executiveSummary.take(120)}"
                         prefillTopicDecisionId = ""
                         viewModel.switchTab(NavigationTab.MONITORING)
+                    },
+                    onExportPdf = { reportId ->
+                        viewModel.exportReportToPdf(context, reportId)
                     }
                 )
                 NavigationTab.PROJECTS -> ProjectsScreen(
@@ -303,6 +354,39 @@ fun AiResearchOsApp(viewModel: MainViewModel) {
                     onUpdateProfile = { viewModel.updateUserProfile(it) },
                     onClearMemories = {
                         activeProject?.let { viewModel.clearProjectMemories(it.id) }
+                    }
+                )
+                NavigationTab.COMPETITORS -> CompetitorTrackerScreen(
+                    topics = allMonitoringTopics,
+                    changes = allChanges,
+                    notifications = allNotifications,
+                    onTrackCompetitor = { companyName, websiteUrl, industry, threatLevel, frequency ->
+                        val priority = when (threatLevel.uppercase()) {
+                            "CRITICAL" -> "critical"
+                            "HIGH" -> "high"
+                            "LOW" -> "low"
+                            else -> "normal"
+                        }
+                        viewModel.createMonitoringTopic(
+                            topic = "Competitor: $companyName",
+                            description = "Competitor surveillance in $industry sector" +
+                                (websiteUrl?.let { " ($it)" } ?: ""),
+                            reason = "Competitive threat monitoring ($threatLevel threat level)",
+                            priority = priority,
+                            frequency = frequency,
+                            keywords = "$companyName, $industry, competitor, pricing, product launch",
+                            relatedDecisionId = "",
+                            category = "COMPETITOR",
+                            competitorWebsite = websiteUrl,
+                            threatLevel = threatLevel,
+                            industry = industry
+                        )
+                    },
+                    onViewChangesInMonitoring = {
+                        viewModel.switchTab(NavigationTab.MONITORING)
+                    },
+                    onBack = {
+                        viewModel.switchTab(NavigationTab.DASHBOARD)
                     }
                 )
             }

@@ -20,7 +20,8 @@ enum class NavigationTab(val label: String) {
     EVIDENCE("Evidence"),
     MONITORING("Monitoring"),
     DECISIONS("Decisions"),
-    SETTINGS("Settings")
+    SETTINGS("Settings"),
+    COMPETITORS("Competitors")
 }
 
 data class MainUiState(
@@ -412,7 +413,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         priority: String,
         frequency: String,
         keywords: String,
-        relatedDecisionId: String
+        relatedDecisionId: String,
+        category: String = "MARKET",
+        competitorWebsite: String? = null,
+        threatLevel: String? = null,
+        industry: String? = null
     ) {
         val projectId = _uiState.value.selectedProjectId ?: activeProjects.value.firstOrNull()?.id ?: return
         viewModelScope.launch {
@@ -424,7 +429,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 priority = priority,
                 frequency = frequency,
                 keywords = keywords,
-                relatedDecisionIds = relatedDecisionId
+                sourcesToWatch = competitorWebsite ?: "",
+                relatedDecisionIds = relatedDecisionId,
+                category = category,
+                competitorWebsite = competitorWebsite,
+                threatLevel = threatLevel,
+                industry = industry
             )
             closeCreateTopicDialog()
             _uiState.update { it.copy(toastMessage = "Surveillance initiated on '$topic'.") }
@@ -619,6 +629,91 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             repository.saveUserProfile(profile)
             _uiState.update { it.copy(toastMessage = "Profile and research preferences updated.") }
+        }
+    }
+
+    fun exportReportToPdf(context: android.content.Context, reportId: String) {
+        viewModelScope.launch {
+            val report = allReports.value.firstOrNull { it.id == reportId }
+                ?: _uiState.value.selectedReport?.takeIf { it.id == reportId }
+            if (report == null) {
+                _uiState.update {
+                    it.copy(toastMessage = context.getString(com.example.R.string.pdf_failed))
+                }
+                return@launch
+            }
+
+            val reportSources = allSources.value
+                .filter { it.reportId == report.id }
+                .ifEmpty { allSources.value.take(5) }
+                .map { "${it.title} (${it.url})" }
+
+            val contentBuilder = StringBuilder().apply {
+                if (report.executiveSummary.isNotBlank()) {
+                    appendLine("Executive Summary:")
+                    appendLine(report.executiveSummary)
+                    appendLine()
+                }
+                if (report.keyFindings.isNotBlank()) {
+                    appendLine("Key Findings:")
+                    appendLine(report.keyFindings)
+                    appendLine()
+                }
+                if (report.conflictingInfo.isNotBlank()) {
+                    appendLine("Conflicting Perspectives:")
+                    appendLine(report.conflictingInfo)
+                    appendLine()
+                }
+                if (report.uncertainties.isNotBlank()) {
+                    appendLine("Critical Uncertainties:")
+                    appendLine(report.uncertainties)
+                    appendLine()
+                }
+                if (report.recommendations.isNotBlank()) {
+                    appendLine("Strategic Recommendations:")
+                    appendLine(report.recommendations)
+                }
+            }.toString()
+
+            val pdfFile = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.example.services.PdfExporter.exportResearchToPdf(
+                    context = context,
+                    reportTitle = report.query,
+                    reportContent = contentBuilder,
+                    sources = reportSources
+                )
+            }
+
+            if (pdfFile != null && pdfFile.exists()) {
+                _uiState.update {
+                    it.copy(toastMessage = context.getString(com.example.R.string.pdf_saved))
+                }
+                try {
+                    val uri = androidx.core.content.FileProvider.getUriForFile(
+                        context,
+                        "${context.packageName}.fileprovider",
+                        pdfFile
+                    )
+                    val shareIntent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                        type = "application/pdf"
+                        putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                        putExtra(android.content.Intent.EXTRA_SUBJECT, report.query)
+                        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    val chooserIntent = android.content.Intent.createChooser(
+                        shareIntent,
+                        context.getString(com.example.R.string.share_pdf)
+                    ).apply {
+                        addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                    context.startActivity(chooserIntent)
+                } catch (_: Exception) {
+                }
+            } else {
+                _uiState.update {
+                    it.copy(toastMessage = context.getString(com.example.R.string.pdf_failed))
+                }
+            }
         }
     }
 }
