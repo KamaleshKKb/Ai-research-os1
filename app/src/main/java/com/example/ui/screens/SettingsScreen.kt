@@ -17,19 +17,33 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.credentials.CredentialManager
 import com.example.R
 import com.example.data.model.UserProfileEntity
+import com.example.services.GoogleAuthHelper
 import com.example.services.LanguageManager
+import com.example.services.PaymentRepository
+import com.example.services.authStateFlow
 import com.example.ui.theme.*
+import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(
     profile: UserProfileEntity?,
     onUpdateProfile: (UserProfileEntity) -> Unit,
     onClearMemories: () -> Unit,
+    isAdmin: Boolean = false,
+    onOpenAdmin: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val auth = remember { try { FirebaseAuth.getInstance() } catch (_: Exception) { null } }
+    val currentUser by remember(auth) {
+        auth?.authStateFlow() ?: kotlinx.coroutines.flow.flowOf(null)
+    }.collectAsState(initial = auth?.currentUser)
+    var isSigningIn by remember { mutableStateOf(false) }
     var selectedLanguage by remember { mutableStateOf(LanguageManager.getLanguage(context)) }
     var name by remember(profile) { mutableStateOf(profile?.name ?: "Principal Investigator") }
     var role by remember(profile) { mutableStateOf(profile?.role ?: "Strategic Analyst & Founder") }
@@ -299,6 +313,75 @@ fun SettingsScreen(
                 border = androidx.compose.foundation.BorderStroke(1.dp, SlateBorder),
                 modifier = Modifier.fillMaxWidth()
             ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = "CLOUD ACCOUNT (FIREBASE)",
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, color = CyanAccent)
+                    )
+                    if (currentUser != null) {
+                        Text(
+                            text = "Signed in as ${currentUser?.displayName ?: currentUser?.email ?: "User"}",
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
+                        )
+                        if (!currentUser?.email.isNullOrBlank()) {
+                            Text(
+                                text = currentUser?.email ?: "",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                val credentialManager = CredentialManager.create(context)
+                                GoogleAuthHelper.signOut(
+                                    credentialManager = credentialManager,
+                                    onSignOutComplete = {},
+                                    scope = scope
+                                )
+                            },
+                            modifier = Modifier.testTag("settings_sign_out_btn")
+                        ) {
+                            Text("Sign Out")
+                        }
+                    } else {
+                        Text(
+                            text = "Sign in with Google to sync premium status and submit payments.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Button(
+                            onClick = {
+                                isSigningIn = true
+                                val credentialManager = CredentialManager.create(context)
+                                GoogleAuthHelper.onGoogleSignInClicked(
+                                    context = context,
+                                    credentialManager = credentialManager,
+                                    onAuthSuccess = { isSigningIn = false },
+                                    onAuthError = { isSigningIn = false },
+                                    scope = scope,
+                                    onAuthCancelled = { isSigningIn = false }
+                                )
+                            },
+                            enabled = !isSigningIn,
+                            modifier = Modifier.testTag("settings_google_sign_in_btn")
+                        ) {
+                            Icon(Icons.Default.AccountCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(if (isSigningIn) "Signing in..." else "Sign in with Google")
+                        }
+                    }
+                }
+            }
+        }
+
+        // About Section
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                shape = RoundedCornerShape(12.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, SlateBorder),
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
                         text = stringResource(R.string.about_app),
@@ -313,6 +396,22 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+
+                    if (isAdmin) {
+                        Spacer(modifier = Modifier.height(6.dp))
+                        OutlinedButton(
+                            onClick = onOpenAdmin,
+                            modifier = Modifier.testTag("settings_admin_entry_btn")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.AdminPanelSettings,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Admin")
+                        }
+                    }
                 }
             }
         }

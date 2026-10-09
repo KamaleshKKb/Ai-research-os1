@@ -76,4 +76,35 @@
     <string name="channel_competitor_alerts">Competitor Alerts</string>
     <string name="notification_competitor_update">Competitor Update</string>
     <string name="notification_tap_to_view">Tap to view changes</string>
+
+    <!-- Premium -->
+    <string name="premium_title">Premium</string>
+    <string name="premium_subtitle">Unlock unlimited research and more</string>
+    <string name="premium_price">৳99 / month</string>
+    <string name="premium_upgrade">Upgrade to Premium</string>
+    <string name="premium_active">Premium Active</string>
+    <string name="premium_active_until">Active until: %s</string>
+    <string name="free_research_remaining">Free research remaining today: %d</string>
+    <string name="free_limit_reached">Daily free limit reached. Upgrade to Premium for unlimited research.</string>
+    <string name="premium_feature_1">Unlimited daily research</string>
+    <string name="premium_feature_2">Unlimited competitor tracking</string>
+    <string name="premium_feature_3">PDF export of reports</string>
+    <string name="premium_feature_4">Daily change notifications</string>
+    <string name="premium_feature_5">Extended memory retention</string>
+    <string name="premium_pay_bkash">Pay via Bkash</string>
+    <string name="premium_pay_nagad">Pay via Nagad</string>
+    <string name="premium_contact_number">Contact: your Bkash number (e.g., 01XXXXXXXXX)</string>
+    <string name="premium_contact">After payment, contact us with your transaction ID</string>
+    <string name="premium_footer_text">After payment, send the transaction ID via the app to activate.</string>
+    <string name="premium_already_active">Premium is already active on this device</string>
+    <string name="premium_close">Close</string>
+
+    <!-- Manual Payment & Admin -->
+    <string name="payment_submit">Submit Payment</string>
+    <string name="payment_txn_id">Transaction ID</string>
+    <string name="payment_screenshot">Screenshot (optional)</string>
+    <string name="payment_submitted">Payment submitted. We will verify within 24 hours.</string>
+    <string name="payment_pending">Pending</string>
+    <string name="payment_approved">Approved</string>
+    <string name="payment_rejected">Rejected</string>
 </resources>

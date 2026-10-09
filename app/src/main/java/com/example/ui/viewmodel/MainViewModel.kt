@@ -9,6 +9,7 @@ import com.example.ai.research.PipelineProgressState
 import com.example.data.local.AppDatabase
 import com.example.data.model.*
 import com.example.data.repository.AppRepository
+import com.example.services.PremiumManager
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -21,7 +22,9 @@ enum class NavigationTab(val label: String) {
     MONITORING("Monitoring"),
     DECISIONS("Decisions"),
     SETTINGS("Settings"),
-    COMPETITORS("Competitors")
+    COMPETITORS("Competitors"),
+    PREMIUM("Premium"),
+    ADMIN("Admin")
 }
 
 data class MainUiState(
@@ -152,24 +155,38 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun startResearch(query: String) {// ─── Intent Check (greeting, meta, smalltalk, followup হ্যান্ডেল) ───
-    val intentResult = com.example.services.IntentClassifier.classify(query)
-    when (intentResult.intent) {
-        com.example.services.IntentType.GREETING,
+    fun startResearch(query: String) {
+        // Check premium / daily limit
+        if (!PremiumManager.canRunResearch(getApplication())) {
+            _uiState.update { 
+                it.copy(
+                    toastMessage = "Daily free limit reached. Upgrade to Premium for unlimited research."
+                )
+            }
+            return
+        }
+
+        // ─── Intent Check (greeting, meta, smalltalk, followup হ্যান্ডেল) ───
+        val intentResult = com.example.services.IntentClassifier.classify(query)
+        when (intentResult.intent) {
+            com.example.services.IntentType.GREETING,
             com.example.services.IntentType.META,
-                com.example.services.IntentType.SMALLTALK,
-                    com.example.services.IntentType.FOLLOWUP -> {
-                            _uiState.update { it.copy(toastMessage = com.example.services.GreetingResponses.replyFor(intentResult.intent, getApplication<Application>())) }
-                                    return
-                                        }
-                                            else -> { /* স্বাভাবিক রিসার্চ চলবে */ }
-                                            }
-                                            // ─── End Intent Check ───
+            com.example.services.IntentType.SMALLTALK,
+            com.example.services.IntentType.FOLLOWUP -> {
+                _uiState.update { it.copy(toastMessage = com.example.services.GreetingResponses.replyFor(intentResult.intent, getApplication<Application>())) }
+                return
+            }
+            else -> { /* স্বাভাবিক রিসার্চ চলবে */ }
+        }
+        // ─── End Intent Check ───
+
         val currentProjectId = _uiState.value.selectedProjectId ?: activeProjects.value.firstOrNull()?.id
         if (currentProjectId == null) {
             _uiState.update { it.copy(toastMessage = "Please select or create a project first.") }
             return
         }
+
+        PremiumManager.incrementResearchCount(getApplication())
 
         viewModelScope.launch {
             _uiState.update {

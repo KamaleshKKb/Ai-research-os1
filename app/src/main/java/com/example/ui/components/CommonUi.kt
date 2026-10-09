@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -38,6 +39,7 @@ fun AppTopBar(
     onSelectProject: (String) -> Unit,
     onOpenSettings: () -> Unit,
     onOpenCompetitors: () -> Unit = {},
+    onOpenPremium: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var expandedProjectDropdown by remember { mutableStateOf(false) }
@@ -57,6 +59,7 @@ fun AppTopBar(
         ) {
             // Brand and Workspace Switcher
             Row(
+                modifier = Modifier.weight(1f, fill = false),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -101,7 +104,8 @@ fun AppTopBar(
                                     fontWeight = FontWeight.SemiBold
                                 ),
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                             Icon(
                                 imageVector = Icons.Default.ArrowDropDown,
@@ -155,14 +159,14 @@ fun AppTopBar(
                 }
             }
 
-            // Competitors & User / Settings shortcuts
+            // Competitors, Premium & User / Settings shortcuts
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 TextButton(
                     onClick = onOpenCompetitors,
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
                     modifier = Modifier.testTag("competitors_button")
                 ) {
                     Text(
@@ -179,17 +183,33 @@ fun AppTopBar(
                     )
                 }
 
+                TextButton(
+                    onClick = onOpenPremium,
+                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+                    modifier = Modifier.testTag("premium_button")
+                ) {
+                    Text(
+                        text = "⭐",
+                        fontSize = 14.sp
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = stringResource(R.string.premium_title),
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            color = AmberUncertainty
+                        )
+                    )
+                }
+
                 IconButton(
                     onClick = onOpenSettings,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .testTag("settings_button")
+                    modifier = Modifier.testTag("settings_button")
                 ) {
                     Icon(
                         imageVector = Icons.Default.AccountCircle,
-                        contentDescription = stringResource(R.string.settings_title),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(28.dp)
+                        contentDescription = "Profile",
+                        tint = Color.White
                     )
                 }
             }

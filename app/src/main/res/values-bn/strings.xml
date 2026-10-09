@@ -68,4 +68,35 @@
     <string name="channel_competitor_alerts">কম্পিটিটর অ্যালার্ট</string>
     <string name="notification_competitor_update">কম্পিটিটর আপডেট</string>
     <string name="notification_tap_to_view">পরিবর্তন দেখতে ট্যাপ করুন</string>
+
+    <!-- Premium -->
+    <string name="premium_title">প্রিমিয়াম</string>
+    <string name="premium_subtitle">আনলিমিটেড রিসার্চ ও আরও ফিচার আনলক করুন</string>
+    <string name="premium_price">৳৯৯ / মাস</string>
+    <string name="premium_upgrade">প্রিমিয়ামে আপগ্রেড করুন</string>
+    <string name="premium_active">প্রিমিয়াম সক্রিয়</string>
+    <string name="premium_active_until">সক্রিয় থাকবে: %s</string>
+    <string name="free_research_remaining">আজ বাকি আছে: %d টি রিসার্চ</string>
+    <string name="free_limit_reached">আজকের ফ্রি সীমা শেষ। আনলিমিটেড রিসার্চের জন্য প্রিমিয়ামে আপগ্রেড করুন।</string>
+    <string name="premium_feature_1">প্রতিদিন আনলিমিটেড রিসার্চ</string>
+    <string name="premium_feature_2">আনলিমিটেড কম্পিটিটর ট্র্যাকিং</string>
+    <string name="premium_feature_3">রিপোর্ট PDF এক্সপোর্ট</string>
+    <string name="premium_feature_4">দৈনিক পরিবর্তনের নোটিফিকেশন</string>
+    <string name="premium_feature_5">দীর্ঘ মেমোরি সংরক্ষণ</string>
+    <string name="premium_pay_bkash">বিকাশে পেমেন্ট করুন</string>
+    <string name="premium_pay_nagad">নগদে পেমেন্ট করুন</string>
+    <string name="premium_contact_number">যোগাযোগ: আপনার বিকাশ নম্বর (যেমন, 01XXXXXXXXX)</string>
+    <string name="premium_contact">পেমেন্টের পরে ট্রানজেকশন আইডি সহ আমাদের সাথে যোগাযোগ করুন</string>
+    <string name="premium_footer_text">পেমেন্টের পরে সক্রিয় করতে অ্যাপের মাধ্যমে ট্রানজেকশন আইডি পাঠান।</string>
+    <string name="premium_already_active">এই ডিভাইসে প্রিমিয়াম ইতিমধ্যেই সক্রিয়</string>
+    <string name="premium_close">বন্ধ করুন</string>
+
+    <!-- Manual Payment & Admin -->
+    <string name="payment_submit">পেমেন্ট জমা দিন</string>
+    <string name="payment_txn_id">ট্রানজেকশন আইডি</string>
+    <string name="payment_screenshot">স্ক্রিনশট (ঐচ্ছিক)</string>
+    <string name="payment_submitted">পেমেন্ট জমা হয়েছে। ২৪ ঘণ্টার মধ্যে যাচাই করা হবে।</string>
+    <string name="payment_pending">অপেক্ষমাণ</string>
+    <string name="payment_approved">অনুমোদিত</string>
+    <string name="payment_rejected">প্রত্যাখ্যাত</string>
 </resources>

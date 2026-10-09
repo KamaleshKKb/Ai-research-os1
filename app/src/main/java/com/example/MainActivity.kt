@@ -33,8 +33,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import androidx.credentials.CredentialManager
 import com.example.services.CompetitorCheckWorker
+import com.example.services.GoogleAuthHelper
 import com.example.services.NotificationHelper
+import com.example.services.PaymentRepository
+import com.example.services.authStateFlow
+import com.google.firebase.auth.FirebaseAuth
 import com.example.ui.components.*
 import com.example.ui.screens.*
 import com.example.ui.screens.monitoring.IntelligenceReportModal
@@ -120,6 +125,42 @@ fun AiResearchOsApp(viewModel: MainViewModel) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
+    val auth = remember { try { FirebaseAuth.getInstance() } catch (_: Exception) { null } }
+    val currentUser by remember(auth) {
+        auth?.authStateFlow() ?: kotlinx.coroutines.flow.flowOf(null)
+    }.collectAsState(initial = auth?.currentUser)
+    var isAdmin by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        try {
+            val credentialManager = CredentialManager.create(context)
+            GoogleAuthHelper.attemptAutoSignIn(
+                context = context,
+                credentialManager = credentialManager,
+                onAuthSuccess = {},
+                onUnauthenticated = {},
+                scope = scope
+            )
+        } catch (_: Exception) {
+        }
+    }
+
+    LaunchedEffect(currentUser?.uid) {
+        if (currentUser != null) {
+            val repo = PaymentRepository(context)
+            val initRes = repo.ensureUserDocument()
+            isAdmin = initRes.getOrDefault(false)
+            try {
+                repo.observeUserDocument(context).collect { adminFlag ->
+                    isAdmin = adminFlag
+                }
+            } catch (_: Exception) {
+            }
+        } else {
+            isAdmin = false
+        }
+    }
+
     // Show toast messages
     LaunchedEffect(uiState.toastMessage) {
         uiState.toastMessage?.let { msg ->
@@ -166,7 +207,8 @@ fun AiResearchOsApp(viewModel: MainViewModel) {
                 allProjects = activeProjects,
                 onSelectProject = { viewModel.selectProject(it) },
                 onOpenSettings = { viewModel.switchTab(NavigationTab.SETTINGS) },
-                onOpenCompetitors = { viewModel.switchTab(NavigationTab.COMPETITORS) }
+                onOpenCompetitors = { viewModel.switchTab(NavigationTab.COMPETITORS) },
+                onOpenPremium = { viewModel.switchTab(NavigationTab.PREMIUM) }
             )
         },
         bottomBar = {
@@ -354,6 +396,20 @@ fun AiResearchOsApp(viewModel: MainViewModel) {
                     onUpdateProfile = { viewModel.updateUserProfile(it) },
                     onClearMemories = {
                         activeProject?.let { viewModel.clearProjectMemories(it.id) }
+                    },
+                    isAdmin = isAdmin,
+                    onOpenAdmin = { viewModel.switchTab(NavigationTab.ADMIN) }
+                )
+                NavigationTab.ADMIN -> AdminPaymentScreen(
+                    isAdmin = isAdmin,
+                    onBack = { viewModel.switchTab(NavigationTab.SETTINGS) },
+                    onShowMessage = { msg ->
+                        scope.launch {
+                            snackbarHostState.showSnackbar(
+                                message = msg,
+                                duration = SnackbarDuration.Short
+                            )
+                        }
                     }
                 )
                 NavigationTab.COMPETITORS -> CompetitorTrackerScreen(
@@ -387,6 +443,18 @@ fun AiResearchOsApp(viewModel: MainViewModel) {
                     },
                     onBack = {
                         viewModel.switchTab(NavigationTab.DASHBOARD)
+                    }
+                )
+                NavigationTab.PREMIUM -> PremiumScreen(
+                    onBack = {
+                        viewModel.switchTab(NavigationTab.DASHBOARD)
+                    },
+                    onContactToPay = { method ->
+                        Toast.makeText(
+                            context,
+                            context.getString(R.string.premium_contact),
+                            Toast.LENGTH_LONG
+                        ).show()
                     }
                 )
             }

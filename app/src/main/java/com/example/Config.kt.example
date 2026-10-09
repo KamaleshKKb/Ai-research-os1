@@ -1,0 +1,12 @@
+package com.example
+
+// This is an EXAMPLE file. Do NOT put your real numbers here.
+// Copy this file to Config.kt and fill in your own values.
+// Config.kt is gitignored and will NEVER be committed to GitHub.
+
+object AppConfig {
+    const val BKASH_NUMBER = "01XXXXXXXXX"
+    const val NAGAD_NUMBER = "01XXXXXXXXX"
+    const val WHATSAPP_NUMBER = "01XXXXXXXXX"
+    const val SUPPORT_EMAIL = "your-email@gmail.com"
+}

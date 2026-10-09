@@ -16,3 +16,25 @@
 local.properties
 .env
 debug.keystore
+*-debug.log
+
+app/src/main/java/com/example/Config.kt
+Config.kt
+
+# Firebase sensitive files
+google-services.json
+firebase-blueprint.json
+
+# Firebase security rules (if used with custom logic)
+firestore.rules
+
+# AI Studio / Build artifacts
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# AI Studio specific
+.firebase/
+firebase-debug.log
+firestore-debug.log
