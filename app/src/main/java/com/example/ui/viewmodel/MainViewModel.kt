@@ -9,6 +9,7 @@ import com.example.ai.research.PipelineProgressState
 import com.example.data.local.AppDatabase
 import com.example.data.model.*
 import com.example.data.repository.AppRepository
+import com.example.services.AnalyticsTracker
 import com.example.services.PremiumManager
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -187,6 +188,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         PremiumManager.incrementResearchCount(getApplication())
+        AnalyticsTracker.logResearchStarted(query)
 
         viewModelScope.launch {
             _uiState.update {
@@ -213,6 +215,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         }
                     }
                 )
+                AnalyticsTracker.logResearchCompleted()
                 _uiState.update {
                     it.copy(
                         isResearching = false,

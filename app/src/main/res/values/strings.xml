@@ -1,4 +1,5 @@
 <resources>
+    <string name="default_web_client_id" translatable="false"></string>
     <string name="app_name">AI Research OS</string>
     <string name="app_tagline">AI Research &amp; Decision Support</string>
 

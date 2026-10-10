@@ -22,7 +22,7 @@ object PremiumManager {
         return until == 0L || System.currentTimeMillis() < until
     }
     
-    fun activatePremium(context: Context, daysValid: Int = 30, paymentId: String = "") {
+    fun activatePremium(context: Context, daysValid: Int = 30, paymentId: String = "", method: String = "manual") {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val until = System.currentTimeMillis() + (daysValid * 24L * 60L * 60L * 1000L)
         prefs.edit()
@@ -30,6 +30,8 @@ object PremiumManager {
             .putLong(KEY_PREMIUM_UNTIL, until)
             .putString(KEY_LAST_PAYMENT_ID, paymentId)
             .apply()
+        AnalyticsTracker.logPremiumPurchase(method, 99)
+        AnalyticsTracker.setUserProperty(true)
     }
     
     fun deactivatePremium(context: Context) {

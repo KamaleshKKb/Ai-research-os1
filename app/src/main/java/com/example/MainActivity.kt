@@ -34,6 +34,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.credentials.CredentialManager
+import com.example.services.AnalyticsTracker
 import com.example.services.CompetitorCheckWorker
 import com.example.services.GoogleAuthHelper
 import com.example.services.NotificationHelper
@@ -54,6 +55,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AnalyticsTracker.init(this)
+        AnalyticsTracker.logAppOpen()
         NotificationHelper.createNotificationChannel(this)
         WorkManager.getInstance(this).enqueueUniquePeriodicWork(
             "competitor_daily_check",
