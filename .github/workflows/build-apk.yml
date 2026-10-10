@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
@@ -18,11 +19,21 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
+    - name: Create Config.kt from example
+      run: |
+        if [ ! -f app/src/main/java/com/example/Config.kt ]; then
+          cp app/src/main/java/com/example/Config.kt.example app/src/main/java/com/example/Config.kt
+          echo "Created Config.kt from example"
+        fi
+
     - name: Grant execute permission for gradlew
-      run: chmod +x gradlew
+      run: chmod +x gradlew || true
+
+    - name: Setup Gradle
+      uses: gradle/gradle-build-action@v3
 
     - name: Build Debug APK
-      run: ./gradlew assembleDebug
+      run: ./gradlew assembleDebug --stacktrace
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
