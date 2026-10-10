@@ -10,6 +10,7 @@ import com.example.data.local.AppDatabase
 import com.example.data.model.*
 import com.example.data.repository.AppRepository
 import com.example.services.AnalyticsTracker
+import com.example.services.LlmService
 import com.example.services.PremiumManager
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -142,6 +143,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun clearToast() {
         _uiState.update { it.copy(toastMessage = null) }
+    }
+
+    suspend fun generateLlmResponse(prompt: String): String {
+        return LlmService.callLlm(prompt)
     }
 
     fun createProject(name: String, description: String, industry: String, targetGoal: String) {
