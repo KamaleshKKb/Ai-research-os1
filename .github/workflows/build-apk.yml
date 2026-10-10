@@ -1,4 +1,4 @@
-name: Build APK
+name: Build Android APK
 
 on:
   push:
@@ -13,65 +13,33 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
 
+    - name: Download Gradle Wrapper
+      run: |
+        mkdir -p gradle/wrapper
+        curl -L -o gradle/wrapper/gradle-wrapper.jar \
+          https://raw.githubusercontent.com/gradle/gradle/v8.9.0/gradle/wrapper/gradle-wrapper.jar
+        curl -L -o gradlew \
+          https://raw.githubusercontent.com/gradle/gradle/v8.9.0/gradlew
+        chmod +x gradlew
+        echo "Gradle wrapper downloaded"
+        ls -la gradle/wrapper/
+
     - name: Set up JDK 17
       uses: actions/setup-java@v4
       with:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Show repository files
-      run: |
-        echo "=== Root directory ==="
-        ls -la
-        echo ""
-        echo "=== Check gradlew ==="
-        ls -la gradlew 2>/dev/null || echo "gradlew NOT FOUND"
-        echo ""
-        echo "=== Check wrapper folder ==="
-        ls -la gradle/wrapper/ 2>/dev/null || echo "gradle/wrapper NOT FOUND"
-        echo ""
-        echo "=== Check Config.kt.example ==="
-        ls -la app/src/main/java/com/example/Config.kt.example 2>/dev/null || echo "Config.kt.example NOT FOUND"
-
     - name: Create Config.kt from example
       run: |
-        if [ -f app/src/main/java/com/example/Config.kt.example ]; then
-          cp app/src/main/java/com/example/Config.kt.example app/src/main/java/com/example/Config.kt
-          echo "Config.kt created successfully"
-        else
-          echo "Config.kt.example missing - creating minimal Config.kt"
-          cat > app/src/main/java/com/example/Config.kt << 'EOF'
-        package com.example
-
-        object AppConfig {
-            const val BKASH_NUMBER = "01XXXXXXXXX"
-            const val NAGAD_NUMBER = "01XXXXXXXXX"
-            const val WHATSAPP_NUMBER = "01XXXXXXXXX"
-            const val SUPPORT_EMAIL = "example@example.com"
-            const val PRIMARY_PROVIDER = "GEMINI"
-            const val DEEPSEEK_API_KEY = ""
-            const val OPENAI_API_KEY = ""
-            const val GEMINI_MODEL = "gemini-2.0-flash-exp"
-            const val DEEPSEEK_MODEL = "deepseek-chat"
-            const val OPENAI_MODEL = "gpt-4o-mini"
-            const val LLM_TIMEOUT_SECONDS = 30L
-        }
-        EOF
+        if [ ! -f app/src/main/java/com/example/Config.kt ]; then
+          cp app/src/main/java/com/example/Config.kt.example \
+             app/src/main/java/com/example/Config.kt
+          echo "Config.kt created"
         fi
-
-    - name: Grant execute permission for gradlew
-      run: chmod +x gradlew || echo "Cannot chmod - gradlew missing"
-
-    - name: Setup Gradle
-      uses: gradle/actions/setup-gradle@v4
 
     - name: Build Debug APK
-      run: |
-        if [ -f gradlew ]; then
-          ./gradlew assembleDebug --no-daemon --stacktrace
-        else
-          gradle assembleDebug --no-daemon --stacktrace
-        fi
+      run: ./gradlew assembleDebug --no-daemon --stacktrace
 
     - name: Upload APK
       if: always()
