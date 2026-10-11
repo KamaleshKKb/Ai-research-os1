@@ -19,7 +19,12 @@ jobs:
         FIREBASE_APPCHECK_DEBUG_TOKEN=debug_token_placeholder
         EOF
         echo ".env file created"
-        ls -la .env
+
+    - name: Create local.properties
+      run: |
+        echo "sdk.dir=$ANDROID_HOME" > local.properties
+        echo "local.properties created"
+        cat local.properties
 
     - name: Download Gradle Wrapper
       run: |
