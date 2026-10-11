@@ -13,18 +13,23 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
 
+    - name: Create .env file for secrets plugin
+      run: |
+        cat > .env << 'EOF'
+        FIREBASE_APPCHECK_DEBUG_TOKEN=debug_token_placeholder
+        EOF
+        echo ".env file created"
+        ls -la .env
+
     - name: Download Gradle Wrapper
       run: |
         mkdir -p gradle/wrapper
         curl -L -o gradle/wrapper/gradle-wrapper.jar \
-          https://raw.githubusercontent.com/gradle/gradle/v9.3.1/gradle/wrapper/gradle-wrapper.jar
+          https://raw.githubusercontent.com/gradle/gradle/v8.9.0/gradle/wrapper/gradle-wrapper.jar
         curl -L -o gradlew \
-          https://raw.githubusercontent.com/gradle/gradle/v9.3.1/gradlew
+          https://raw.githubusercontent.com/gradle/gradle/v8.9.0/gradlew
         chmod +x gradlew
-        echo "=== Gradle wrapper downloaded ==="
-        ls -la gradle/wrapper/
-        echo "=== gradlew check ==="
-        ls -la gradlew
+        echo "Gradle wrapper downloaded"
 
     - name: Set up JDK 17
       uses: actions/setup-java@v4
@@ -32,16 +37,13 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Create Config.kt from example
+    - name: Create Config.kt
       run: |
         if [ ! -f app/src/main/java/com/example/Config.kt ]; then
           if [ -f app/src/main/java/com/example/Config.kt.example ]; then
             cp app/src/main/java/com/example/Config.kt.example \
                app/src/main/java/com/example/Config.kt
-            echo "Config.kt created from example"
-          else
-            echo "Neither Config.kt nor Config.kt.example found"
-            exit 1
+            echo "Config.kt created"
           fi
         fi
 
