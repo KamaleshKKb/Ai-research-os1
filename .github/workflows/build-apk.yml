@@ -57,6 +57,20 @@ jobs:
         }
         EOF
 
+    - name: Create debug.keystore
+      run: |
+        keytool -genkeypair -v \
+          -keystore debug.keystore \
+          -alias androiddebugkey \
+          -keyalg RSA \
+          -keysize 2048 \
+          -validity 10000 \
+          -storepass android \
+          -keypass android \
+          -dname "CN=Android Debug,O=Android,C=US"
+        echo "debug.keystore created"
+        ls -la debug.keystore
+
     - name: Download Gradle Wrapper
       run: |
         mkdir -p gradle/wrapper
