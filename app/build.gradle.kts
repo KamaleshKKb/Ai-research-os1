@@ -64,8 +64,7 @@ android {
         unitTests {
             isIncludeAndroidResources = true
         }
-    }
-
+    
     dependenciesInfo {
         includeInApk = false
         includeInBundle = true
