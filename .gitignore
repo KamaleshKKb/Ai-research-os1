@@ -38,3 +38,7 @@ firestore.rules
 .firebase/
 firebase-debug.log
 firestore-debug.log
+release.keystore
+release.keystore.base64
+*.keystore
+*.jks
