@@ -94,12 +94,10 @@ jobs:
         fi
 
     - name: Build Release APK
-      run: ./gradlew assembleRelease --no-daemon --stacktrace
-      continue-on-error: true
+  run: ./gradlew assembleRelease --no-daemon --stacktrace
 
-    - name: Build Release AAB
-      run: ./gradlew bundleRelease --no-daemon --stacktrace
-      continue-on-error: true
+- name: Build Release AAB
+  run: ./gradlew bundleRelease --no-daemon --stacktrace
 
     - name: Upload Release APK
       if: always()
