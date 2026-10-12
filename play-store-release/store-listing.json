@@ -1,0 +1,11 @@
+{
+  "packageName": "com.aistudio.airesearchos.kmrxzt",
+  "defaultLanguage": "en-US",
+  "title": "AI Research OS",
+  "shortDescription": "Autonomous AI research, evidence graph verification & 24/7 topic monitoring.",
+  "fullDescription": "AI Research OS is an intelligent research and competitive monitoring workspace for Android.\n\nKey Features:\n• Multi-Stage Deep Research: Break down complex topics, extract verified claims, and evaluate source credibility.\n• Interactive Evidence Graph: Track supporting and disputing evidence with confidence gauges.\n• Persistent Memory Engine: Retain high-value insights across sessions with non-destructive historical auditing.\n• 24/7 Surveillance & Smart Alerts: Monitor competitors and market shifts automatically with impact scoring.\n• Executive PDF Export & Bilingual Support (English & Bengali).",
+  "category": "PRODUCTIVITY",
+  "contentRating": "Everyone",
+  "contactEmail": "rkamalesh016@gmail.com",
+  "privacyPolicyUrl": "https://your-domain.vercel.app/privacy-policy"
+}

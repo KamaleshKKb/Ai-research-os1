@@ -38,7 +38,22 @@ firestore.rules
 .firebase/
 firebase-debug.log
 firestore-debug.log
-release.keystore
-release.keystore.base64
+
+# Sensitive files - NEVER commit
+KEYS_AND_CREDENTIALS.md
 *.keystore
 *.jks
+release.keystore
+app/release.keystore
+release.keystore.base64
+google-services.json
+.env
+.env.local
+
+# Build outputs
+app/build/outputs/
+app/build/outputs/bundle/
+app/build/outputs/apk/
+
+# AI Studio secrets
+firebase_applet_config.xml

@@ -8,7 +8,11 @@ object AnalyticsTracker {
     private var analytics: FirebaseAnalytics? = null
     
     fun init(context: Context) {
-        analytics = FirebaseAnalytics.getInstance(context)
+        analytics = try {
+            FirebaseAnalytics.getInstance(context)
+        } catch (_: Throwable) {
+            null
+        }
     }
     
     fun logAppOpen() {
