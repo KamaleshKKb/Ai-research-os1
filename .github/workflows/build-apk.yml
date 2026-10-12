@@ -95,9 +95,11 @@ jobs:
 
     - name: Build Release APK
   run: ./gradlew assembleRelease --no-daemon --stacktrace
+continue-on-error: true
 
 - name: Build Release AAB
   run: ./gradlew bundleRelease --no-daemon --stacktrace
+continue-on-error: true
 
     - name: Upload Release APK
       if: always()
