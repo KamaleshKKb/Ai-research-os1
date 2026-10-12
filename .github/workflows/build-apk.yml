@@ -1,17 +1,24 @@
-name: Build Android APK
+name: Build Release APK and AAB
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
 
 jobs:
-  build:
+  build-release:
     runs-on: ubuntu-latest
 
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@v4
+      with:
+        java-version: '17'
+        distribution: 'temurin'
 
     - name: Create .env file
       run: |
@@ -68,8 +75,12 @@ jobs:
           -storepass android \
           -keypass android \
           -dname "CN=Android Debug,O=Android,C=US"
-        echo "debug.keystore created"
-        ls -la debug.keystore
+
+    - name: Create release.keystore from secrets
+      if: ${{ secrets.RELEASE_KEYSTORE_BASE64 != '' }}
+      run: |
+        echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 -d > release.keystore
+        echo "Release keystore created"
 
     - name: Download Gradle Wrapper
       run: |
@@ -80,12 +91,6 @@ jobs:
           https://raw.githubusercontent.com/gradle/gradle/v8.11.1/gradlew
         chmod +x gradlew
 
-    - name: Set up JDK 17
-      uses: actions/setup-java@v4
-      with:
-        java-version: '17'
-        distribution: 'temurin'
-
     - name: Create Config.kt
       run: |
         if [ ! -f app/src/main/java/com/example/Config.kt ]; then
@@ -95,13 +100,20 @@ jobs:
           fi
         fi
 
-    - name: Build Debug APK
-      run: ./gradlew assembleDebug --no-daemon --stacktrace
+    - name: Build Release APK
+      run: ./gradlew assembleRelease --no-daemon --stacktrace
 
-    - name: Upload APK
-      if: always()
+    - name: Build Release AAB
+      run: ./gradlew bundleRelease --no-daemon --stacktrace
+
+    - name: Upload Release APK
       uses: actions/upload-artifact@v4
       with:
-        name: app-debug-apk
-        path: '**/build/outputs/apk/debug/*.apk'
-        if-no-files-found: warn
+        name: app-release-apk
+        path: '**/build/outputs/apk/release/*.apk'
+
+    - name: Upload Release AAB
+      uses: actions/upload-artifact@v4
+      with:
+        name: app-release-aab
+        path: '**/build/outputs/bundle/release/*.aab'
