@@ -1,12 +1,12 @@
-name: Build Release APK and AAB
+name: Build Debug APK with Real Config
 
 on:
-  workflow_dispatch:
   push:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
-  build-release:
+  build:
     runs-on: ubuntu-latest
 
     steps:
@@ -32,6 +32,8 @@ jobs:
     - name: Create google-services.json from secret
       run: |
         echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > app/google-services.json
+        echo "=== google-services.json created ==="
+        ls -la app/google-services.json
 
     - name: Create debug.keystore
       run: |
@@ -44,11 +46,8 @@ jobs:
           -storepass android \
           -keypass android \
           -dname "CN=Android Debug,O=Android,C=US"
-
-    - name: Create release.keystore from secret
-      run: |
-        echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 -d > release.keystore
-        ls -la release.keystore
+        echo "=== debug.keystore created ==="
+        ls -la debug.keystore
 
     - name: Download Gradle Wrapper
       run: |
@@ -58,39 +57,21 @@ jobs:
         curl -L -o gradlew \
           https://raw.githubusercontent.com/gradle/gradle/v8.11.1/gradlew
         chmod +x gradlew
+        echo "=== gradlew downloaded ==="
 
     - name: Create Config.kt from secret
       run: |
         echo '${{ secrets.CONFIG_KT }}' > app/src/main/java/com/example/Config.kt
+        echo "=== Config.kt created ==="
+        ls -la app/src/main/java/com/example/Config.kt
 
-    - name: Build Release APK
-      run: ./gradlew assembleRelease --no-daemon --stacktrace
-      env:
-        KEYSTORE_PATH: release.keystore
-        STORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
-        KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-        KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+    - name: Build Debug APK
+      run: ./gradlew assembleDebug --no-daemon --stacktrace
 
-    - name: Build Release AAB
-      run: ./gradlew bundleRelease --no-daemon --stacktrace
-      env:
-        KEYSTORE_PATH: release.keystore
-        STORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
-        KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-        KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-
-    - name: Upload Release APK
+    - name: Upload Debug APK
       if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: app-release-apk
-        path: '**/build/outputs/apk/release/*.apk'
-        if-no-files-found: warn
-
-    - name: Upload Release AAB
-      if: always()
-      uses: actions/upload-artifact@v4
-      with:
-        name: app-release-aab
-        path: '**/build/outputs/bundle/release/*.aab'
+        name: app-debug-apk
+        path: '**/build/outputs/apk/debug/*.apk'
         if-no-files-found: warn
