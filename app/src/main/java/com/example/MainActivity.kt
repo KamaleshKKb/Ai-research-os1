@@ -55,15 +55,38 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        AnalyticsTracker.init(this)
-        AnalyticsTracker.logAppOpen()
-        NotificationHelper.createNotificationChannel(this)
-        WorkManager.getInstance(this).enqueueUniquePeriodicWork(
-            "competitor_daily_check",
-            ExistingPeriodicWorkPolicy.KEEP,
-            PeriodicWorkRequestBuilder<CompetitorCheckWorker>(1, TimeUnit.DAYS).build()
-        )
-        handleNotificationIntent(intent)
+        // Safe Firebase initialization
+        try {
+            com.google.firebase.FirebaseApp.initializeApp(this)
+            android.util.Log.i("MainActivity", "Firebase initialized")
+        } catch (e: Throwable) {
+            android.util.Log.e("MainActivity", "Firebase init failed - running in offline mode", e)
+        }
+        try {
+            AnalyticsTracker.init(this)
+            AnalyticsTracker.logAppOpen()
+        } catch (t: Throwable) {
+            android.util.Log.e("MainActivity", "Analytics init failed", t)
+        }
+        try {
+            NotificationHelper.createNotificationChannel(this)
+        } catch (t: Throwable) {
+            android.util.Log.e("MainActivity", "Notification channel creation failed", t)
+        }
+        try {
+            WorkManager.getInstance(this).enqueueUniquePeriodicWork(
+                "competitor_daily_check",
+                ExistingPeriodicWorkPolicy.KEEP,
+                PeriodicWorkRequestBuilder<CompetitorCheckWorker>(1, TimeUnit.DAYS).build()
+            )
+        } catch (t: Throwable) {
+            android.util.Log.e("MainActivity", "WorkManager init failed", t)
+        }
+        try {
+            handleNotificationIntent(intent)
+        } catch (t: Throwable) {
+            android.util.Log.e("MainActivity", "Handle notification intent failed", t)
+        }
         enableEdgeToEdge()
         setContent {
             val context = LocalContext.current
@@ -128,10 +151,20 @@ fun AiResearchOsApp(viewModel: MainViewModel) {
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    val auth = remember { try { FirebaseAuth.getInstance() } catch (_: Exception) { null } }
+    val auth = remember {
+        try {
+            if (com.google.firebase.FirebaseApp.getApps(context).isNotEmpty()) {
+                FirebaseAuth.getInstance()
+            } else {
+                null
+            }
+        } catch (_: Throwable) {
+            null
+        }
+    }
     val currentUser by remember(auth) {
         auth?.authStateFlow() ?: kotlinx.coroutines.flow.flowOf(null)
-    }.collectAsState(initial = auth?.currentUser)
+    }.collectAsState(initial = try { auth?.currentUser } catch (_: Throwable) { null })
     var isAdmin by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {

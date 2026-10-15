@@ -65,7 +65,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val db = AppDatabase.getDatabase(application)
         repository = AppRepository(db)
         viewModelScope.launch {
-            repository.seedInitialDataIfEmpty()
+            try {
+                repository.seedInitialDataIfEmpty()
+            } catch (t: Throwable) {
+                android.util.Log.e("MainViewModel", "Failed to seed initial data", t)
+            }
         }
     }
 

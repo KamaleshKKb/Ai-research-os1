@@ -59,10 +59,20 @@ fun PremiumScreen(
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val auth = remember { try { FirebaseAuth.getInstance() } catch (_: Exception) { null } }
+    val auth = remember {
+        try {
+            if (com.google.firebase.FirebaseApp.getApps(context).isNotEmpty()) {
+                FirebaseAuth.getInstance()
+            } else {
+                null
+            }
+        } catch (_: Throwable) {
+            null
+        }
+    }
     val currentUser by remember(auth) {
         auth?.authStateFlow() ?: kotlinx.coroutines.flow.flowOf(null)
-    }.collectAsState(initial = auth?.currentUser)
+    }.collectAsState(initial = try { auth?.currentUser } catch (_: Throwable) { null })
 
     var isPremium by remember { mutableStateOf(PremiumManager.isPremium(context)) }
     var premiumUntilMillis by remember { mutableStateOf(PremiumManager.getPremiumUntil(context)) }

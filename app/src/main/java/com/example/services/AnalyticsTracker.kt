@@ -9,36 +9,50 @@ object AnalyticsTracker {
     
     fun init(context: Context) {
         analytics = try {
-            FirebaseAnalytics.getInstance(context)
+            if (com.google.firebase.FirebaseApp.getApps(context).isNotEmpty()) {
+                FirebaseAnalytics.getInstance(context)
+            } else {
+                null
+            }
         } catch (_: Throwable) {
             null
         }
     }
     
     fun logAppOpen() {
-        analytics?.logEvent(FirebaseAnalytics.Event.APP_OPEN, null)
+        try {
+            analytics?.logEvent(FirebaseAnalytics.Event.APP_OPEN, null)
+        } catch (_: Throwable) {}
     }
     
     fun logResearchStarted(query: String) {
-        val bundle = Bundle().apply {
-            putString("query", query.take(50))
-        }
-        analytics?.logEvent("research_started", bundle)
+        try {
+            val bundle = Bundle().apply {
+                putString("query", query.take(50))
+            }
+            analytics?.logEvent("research_started", bundle)
+        } catch (_: Throwable) {}
     }
     
     fun logResearchCompleted() {
-        analytics?.logEvent("research_completed", null)
+        try {
+            analytics?.logEvent("research_completed", null)
+        } catch (_: Throwable) {}
     }
     
     fun logPremiumPurchase(method: String, amount: Int) {
-        val bundle = Bundle().apply {
-            putString("payment_method", method)
-            putString("amount", amount.toString())
-        }
-        analytics?.logEvent("premium_purchased", bundle)
+        try {
+            val bundle = Bundle().apply {
+                putString("payment_method", method)
+                putString("amount", amount.toString())
+            }
+            analytics?.logEvent("premium_purchased", bundle)
+        } catch (_: Throwable) {}
     }
     
     fun setUserProperty(isPremium: Boolean) {
-        analytics?.setUserProperty("is_premium", isPremium.toString())
+        try {
+            analytics?.setUserProperty("is_premium", isPremium.toString())
+        } catch (_: Throwable) {}
     }
 }

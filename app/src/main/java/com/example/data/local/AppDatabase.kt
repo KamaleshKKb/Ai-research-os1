@@ -24,7 +24,7 @@ import com.example.data.model.*
         InAppNotificationEntity::class,
         ActionAuditEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {

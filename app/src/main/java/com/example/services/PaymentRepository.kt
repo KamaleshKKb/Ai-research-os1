@@ -43,8 +43,8 @@ enum class OperationType(val value: String) {
 }
 
 fun handleFirestoreError(exception: Exception, operationType: OperationType, path: String?): String {
-    val auth = FirebaseAuth.getInstance()
-    val currentUser = auth.currentUser
+    val auth = try { FirebaseAuth.getInstance() } catch (_: Exception) { null }
+    val currentUser = auth?.currentUser
 
     val providerInfoList = currentUser?.providerData?.map { provider ->
         JSONObject().apply {
@@ -82,30 +82,56 @@ fun FirebaseAuth.authStateFlow(): Flow<FirebaseUser?> = callbackFlow {
 }
 
 class PaymentRepository(
-    private val db: FirebaseFirestore,
-    private val auth: FirebaseAuth = FirebaseAuth.getInstance()
+    private val db: FirebaseFirestore? = null,
+    private val auth: FirebaseAuth? = null
 ) {
     constructor(context: Context) : this(
-        FirebaseFirestore.getInstance(
-            context.applicationContext.getString(R.string.firestore_database_id)
-        ),
-        FirebaseAuth.getInstance()
+        try {
+            if (com.google.firebase.FirebaseApp.getApps(context).isNotEmpty()) {
+                val dbId = try {
+                    context.applicationContext.getString(R.string.firestore_database_id)
+                } catch (_: Throwable) {
+                    "(default)"
+                }
+                if (dbId.isNotBlank() && dbId != "(default)") {
+                    FirebaseFirestore.getInstance(dbId)
+                } else {
+                    FirebaseFirestore.getInstance()
+                }
+            } else {
+                null
+            }
+        } catch (e: Throwable) {
+            android.util.Log.e("PaymentRepository", "Firestore init failed", e)
+            null
+        },
+        try {
+            if (com.google.firebase.FirebaseApp.getApps(context).isNotEmpty()) {
+                FirebaseAuth.getInstance()
+            } else {
+                null
+            }
+        } catch (e: Throwable) {
+            android.util.Log.e("PaymentRepository", "Auth init failed", e)
+            null
+        }
     )
 
     private fun requireUser(): FirebaseUser {
-        return auth.currentUser
+        return auth?.currentUser
             ?: throw IllegalStateException("User must be signed in with Google before accessing Firestore.")
     }
 
     private fun requireUserId(): String = requireUser().uid
 
     suspend fun ensureUserDocument(isBootstrappedAdminEmail: Boolean = false): Result<Boolean> {
+        val firestore = db ?: return Result.failure(IllegalStateException("Firestore is not initialized"))
         return try {
             val user = requireUser()
             val uid = user.uid
             val email = user.email ?: ""
             val displayName = user.displayName ?: email.substringBefore("@").ifEmpty { "User" }
-            val userDocRef = db.collection("users").document(uid)
+            val userDocRef = firestore.collection("users").document(uid)
             val snapshot = userDocRef.get().await()
             if (snapshot.exists()) {
                 val isAdmin = snapshot.getBoolean("isAdmin") ?: false
@@ -123,16 +149,17 @@ class PaymentRepository(
                 Result.success(initialAdmin)
             }
         } catch (e: Exception) {
-            handleFirestoreError(e, OperationType.WRITE, "users/${auth.currentUser?.uid}")
+            handleFirestoreError(e, OperationType.WRITE, "users/${auth?.currentUser?.uid}")
             Result.failure(e)
         }
     }
 
     fun observeUserDocument(context: Context): Flow<Boolean> = flow {
+        val firestore = db ?: return@flow
         val uid = requireUserId()
         val path = "users/$uid"
         emitAll(
-            db.collection("users").document(uid)
+            firestore.collection("users").document(uid)
                 .snapshots()
                 .map { snapshot ->
                     if (snapshot.exists()) {
@@ -160,9 +187,10 @@ class PaymentRepository(
         screenshotUrl: String? = null,
         amount: Int = 99
     ): Result<PaymentRequest> {
+        val firestore = db ?: return Result.failure(IllegalStateException("Firestore is not initialized"))
         return try {
             val user = requireUser()
-            val docRef = db.collection("payment_requests").document()
+            val docRef = firestore.collection("payment_requests").document()
             val normalizedMethod = paymentMethod.uppercase()
             val submittedAt = System.currentTimeMillis()
             val request = PaymentRequest(
@@ -202,10 +230,11 @@ class PaymentRepository(
     }
 
     fun observePendingPaymentRequests(): Flow<List<PaymentRequest>> = flow {
+        val firestore = db ?: return@flow
         requireUserId()
         val path = "payment_requests"
         emitAll(
-            db.collection(path)
+            firestore.collection(path)
                 .whereEqualTo("status", "PENDING")
                 .snapshots()
                 .map { snapshot ->
@@ -234,10 +263,11 @@ class PaymentRepository(
     }
 
     fun observeUserPaymentRequests(): Flow<List<PaymentRequest>> = flow {
+        val firestore = db ?: return@flow
         val uid = requireUserId()
         val path = "payment_requests"
         emitAll(
-            db.collection(path)
+            firestore.collection(path)
                 .whereEqualTo("userId", uid)
                 .snapshots()
                 .map { snapshot ->
@@ -269,10 +299,11 @@ class PaymentRepository(
         context: Context,
         request: PaymentRequest
     ): Result<Unit> {
+        val firestore = db ?: return Result.failure(IllegalStateException("Firestore is not initialized"))
         return try {
             requireUserId()
             val now = System.currentTimeMillis()
-            val reqRef = db.collection("payment_requests").document(request.id)
+            val reqRef = firestore.collection("payment_requests").document(request.id)
             reqRef.update(
                 mapOf(
                     "status" to "APPROVED",
@@ -280,7 +311,7 @@ class PaymentRepository(
                 )
             ).await()
 
-            val userRef = db.collection("users").document(request.userId)
+            val userRef = firestore.collection("users").document(request.userId)
             val userSnap = userRef.get().await()
             if (userSnap.exists()) {
                 userRef.update(
@@ -307,7 +338,7 @@ class PaymentRepository(
                 ).await()
             }
 
-            if (auth.currentUser?.uid == request.userId) {
+            if (auth?.currentUser?.uid == request.userId) {
                 PremiumManager.activatePremium(context, 30, request.transactionId)
             }
             Result.success(Unit)
@@ -321,10 +352,11 @@ class PaymentRepository(
         request: PaymentRequest,
         reason: String
     ): Result<Unit> {
+        val firestore = db ?: return Result.failure(IllegalStateException("Firestore is not initialized"))
         return try {
             requireUserId()
             val now = System.currentTimeMillis()
-            val reqRef = db.collection("payment_requests").document(request.id)
+            val reqRef = firestore.collection("payment_requests").document(request.id)
             reqRef.update(
                 mapOf(
                     "status" to "REJECTED",
@@ -348,7 +380,18 @@ object GoogleAuthHelper {
         onUnauthenticated: () -> Unit,
         scope: CoroutineScope
     ) {
-        if (FirebaseAuth.getInstance().currentUser != null) {
+        val currentUser = try {
+            if (com.google.firebase.FirebaseApp.getApps(context).isNotEmpty()) {
+                val auth = com.google.firebase.auth.FirebaseAuth.getInstance()
+                auth.currentUser
+            } else {
+                null
+            }
+        } catch (e: Throwable) {
+            android.util.Log.e("GoogleAuthHelper", "Auto sign-in check failed", e)
+            null
+        }
+        if (currentUser != null) {
             onAuthSuccess()
             return
         }
@@ -358,16 +401,30 @@ object GoogleAuthHelper {
             onUnauthenticated()
             return
         }
+        if (clientId.isBlank()) {
+            onUnauthenticated()
+            return
+        }
 
-        val googleIdOption = GetGoogleIdOption.Builder()
-            .setFilterByAuthorizedAccounts(true)
-            .setServerClientId(clientId)
-            .setAutoSelectEnabled(true)
-            .build()
+        val googleIdOption = try {
+            GetGoogleIdOption.Builder()
+                .setFilterByAuthorizedAccounts(true)
+                .setServerClientId(clientId)
+                .setAutoSelectEnabled(true)
+                .build()
+        } catch (e: Exception) {
+            onUnauthenticated()
+            return
+        }
 
-        val request = GetCredentialRequest.Builder()
-            .addCredentialOption(googleIdOption)
-            .build()
+        val request = try {
+            GetCredentialRequest.Builder()
+                .addCredentialOption(googleIdOption)
+                .build()
+        } catch (e: Exception) {
+            onUnauthenticated()
+            return
+        }
 
         scope.launch {
             try {
@@ -376,9 +433,14 @@ object GoogleAuthHelper {
                 if (credential is CustomCredential && credential.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                     val googleIdToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
                     val authCredential = GoogleAuthProvider.getCredential(googleIdToken, null)
-                    FirebaseAuth.getInstance().signInWithCredential(authCredential).await()
-                    PaymentRepository(context).ensureUserDocument()
-                    onAuthSuccess()
+                    val auth = try { FirebaseAuth.getInstance() } catch (e: Exception) { null }
+                    if (auth != null) {
+                        auth.signInWithCredential(authCredential).await()
+                        PaymentRepository(context).ensureUserDocument()
+                        onAuthSuccess()
+                    } else {
+                        onUnauthenticated()
+                    }
                 } else {
                     onUnauthenticated()
                 }
@@ -402,11 +464,25 @@ object GoogleAuthHelper {
             onAuthError("Google Sign-In configuration missing: default_web_client_id not found")
             return
         }
+        if (clientId.isBlank()) {
+            onAuthError("Google Sign-In configuration missing: default_web_client_id not configured")
+            return
+        }
 
-        val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
-        val request = GetCredentialRequest.Builder()
-            .addCredentialOption(signInOption)
-            .build()
+        val signInOption = try {
+            GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
+        } catch (e: Exception) {
+            onAuthError("Failed to initialize Google Sign-In options: ${e.message}")
+            return
+        }
+        val request = try {
+            GetCredentialRequest.Builder()
+                .addCredentialOption(signInOption)
+                .build()
+        } catch (e: Exception) {
+            onAuthError("Failed to build credential request: ${e.message}")
+            return
+        }
 
         scope.launch {
             try {
@@ -419,9 +495,14 @@ object GoogleAuthHelper {
                 if (credential is CustomCredential && credential.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                     val googleIdToken = GoogleIdTokenCredential.createFrom(credential.data).idToken
                     val authCredential = GoogleAuthProvider.getCredential(googleIdToken, null)
-                    FirebaseAuth.getInstance().signInWithCredential(authCredential).await()
-                    PaymentRepository(context).ensureUserDocument()
-                    onAuthSuccess()
+                    val auth = try { FirebaseAuth.getInstance() } catch (e: Exception) { null }
+                    if (auth != null) {
+                        auth.signInWithCredential(authCredential).await()
+                        PaymentRepository(context).ensureUserDocument()
+                        onAuthSuccess()
+                    } else {
+                        onAuthError("Firebase Auth is not available")
+                    }
                 } else {
                     onAuthError("Unexpected credential type")
                 }
@@ -440,7 +521,11 @@ object GoogleAuthHelper {
         onSignOutComplete: () -> Unit,
         scope: CoroutineScope
     ) {
-        FirebaseAuth.getInstance().signOut()
+        try {
+            FirebaseAuth.getInstance().signOut()
+        } catch (e: Exception) {
+            Log.e("GoogleAuthHelper", "Sign out failed", e)
+        }
         scope.launch {
             try {
                 credentialManager.clearCredentialState(ClearCredentialStateRequest())

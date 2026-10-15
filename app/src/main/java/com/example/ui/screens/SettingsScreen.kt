@@ -39,10 +39,20 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val auth = remember { try { FirebaseAuth.getInstance() } catch (_: Exception) { null } }
+    val auth = remember {
+        try {
+            if (com.google.firebase.FirebaseApp.getApps(context).isNotEmpty()) {
+                FirebaseAuth.getInstance()
+            } else {
+                null
+            }
+        } catch (_: Throwable) {
+            null
+        }
+    }
     val currentUser by remember(auth) {
         auth?.authStateFlow() ?: kotlinx.coroutines.flow.flowOf(null)
-    }.collectAsState(initial = auth?.currentUser)
+    }.collectAsState(initial = try { auth?.currentUser } catch (_: Throwable) { null })
     var isSigningIn by remember { mutableStateOf(false) }
     var selectedLanguage by remember { mutableStateOf(LanguageManager.getLanguage(context)) }
     var name by remember(profile) { mutableStateOf(profile?.name ?: "Principal Investigator") }
