@@ -19,21 +19,44 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Create .env file
-      run: |
-        cat > .env << 'EOF'
-        FIREBASE_APPCHECK_DEBUG_TOKEN=debug_token_placeholder
-        EOF
-
     - name: Create local.properties
       run: |
         echo "sdk.dir=$ANDROID_HOME" > local.properties
 
     - name: Create google-services.json from secret
       run: |
-        echo '${{ secrets.GOOGLE_SERVICES_JSON }}' > app/google-services.json
-        echo "=== google-services.json created ==="
+        echo '${{ secrets.GOOGLE_SERVICES_JSON }}' | base64 -d > app/google-services.json
+        echo "=== File created ==="
         ls -la app/google-services.json
+
+    - name: Fix ProGuard Rules
+      run: |
+        cat > app/proguard-rules.pro << 'EOF'
+        -keep class com.google.firebase.** { *; }
+        -keep class com.example.data.model.** { *; }
+        -keep class com.example.data.local.** { *; }
+        -keep class * extends androidx.room.RoomDatabase
+        EOF
+
+    - name: Create Config.kt
+      run: |
+        mkdir -p app/src/main/java/com/example
+        cat > app/src/main/java/com/example/Config.kt << 'EOF'
+        package com.example
+        object AppConfig {
+            const val BKASH_NUMBER = "01306913050"
+            const val NAGAD_NUMBER = "01739414930"
+            const val WHATSAPP_NUMBER = "01306913050"
+            const val SUPPORT_EMAIL = "rkamalesh016@gmail.com"
+            const val PRIMARY_PROVIDER = "GEMINI"
+            const val DEEPSEEK_API_KEY = ""
+            const val OPENAI_API_KEY = ""
+            const val GEMINI_MODEL = "gemini-2.0-flash-exp"
+            const val DEEPSEEK_MODEL = "deepseek-chat"
+            const val OPENAI_MODEL = "gpt-4o-mini"
+            const val LLM_TIMEOUT_SECONDS = 30L
+        }
+        EOF
 
     - name: Create debug.keystore
       run: |
@@ -46,8 +69,6 @@ jobs:
           -storepass android \
           -keypass android \
           -dname "CN=Android Debug,O=Android,C=US"
-        echo "=== debug.keystore created ==="
-        ls -la debug.keystore
 
     - name: Download Gradle Wrapper
       run: |
@@ -57,13 +78,6 @@ jobs:
         curl -L -o gradlew \
           https://raw.githubusercontent.com/gradle/gradle/v8.11.1/gradlew
         chmod +x gradlew
-        echo "=== gradlew downloaded ==="
-
-    - name: Create Config.kt from secret
-      run: |
-        echo '${{ secrets.CONFIG_KT }}' > app/src/main/java/com/example/Config.kt
-        echo "=== Config.kt created ==="
-        ls -la app/src/main/java/com/example/Config.kt
 
     - name: Build Debug APK
       run: ./gradlew assembleDebug --no-daemon --stacktrace
