@@ -25,9 +25,11 @@ jobs:
 
     - name: Create google-services.json from secret
       run: |
-        echo '${{ secrets.GOOGLE_SERVICES_JSON }}' | base64 -d > app/google-services.json
-        echo "=== File created ==="
-        ls -la app/google-services.json
+        echo '${{ secrets.GOOGLE_SERVICES_JSON }}' | tr -d '\n\r ' | base64 -d > app/google-services.json
+        echo "=== JSON File Size ==="
+        wc -c < app/google-services.json
+        echo "=== First 100 chars ==="
+        head -c 100 app/google-services.json
 
     - name: Fix ProGuard Rules
       run: |
