@@ -23,11 +23,41 @@ jobs:
       run: |
         echo "sdk.dir=$ANDROID_HOME" > local.properties
 
-    - name: Create google-services.json from secret
-  run: |
-    echo '${{ secrets.GOOGLE_SERVICES_JSON }}' | tr -d '\n\r ' | base64 -d > app/google-services.json
-    echo "=== File created ==="
-    ls -la app/google-services.json
+    - name: Write google-services.json directly
+      run: |
+        cat > app/google-services.json << 'EOF'
+        {
+          "project_info": {
+            "project_number": "326496014367",
+            "project_id": "ai-research-os-18acb",
+            "storage_bucket": "ai-research-os-18acb.firebasestorage.app"
+          },
+          "client": [
+            {
+              "client_info": {
+                "mobilesdk_app_id": "1:326496014367:android:e1193bcd75ebd4b60852a",
+                "android_client_info": {
+                  "package_name": "com.aistudio.airesearchos.kmrxzt"
+                }
+              },
+              "oauth_client": [],
+              "api_key": [
+                {
+                  "current_key": "AIzaSyAkej9ik8Mn9ioMWPfvAYaPKLgEbKCfGA0"
+                }
+              ],
+              "services": {
+                "appinvite_service": {
+                  "other_platform_oauth_client": []
+                }
+              }
+            }
+          ],
+          "configuration_version": "1"
+        }
+        EOF
+        echo "=== File created ==="
+        ls -la app/google-services.json
 
     - name: Fix ProGuard Rules
       run: |
