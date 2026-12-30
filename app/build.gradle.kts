@@ -9,6 +9,13 @@ plugins {
   alias(libs.plugins.google.services)
 }
 
+// Keep builds green even if gitignored Config.kt is missing after a fresh clone or snapshot sync.
+val appConfigFile = layout.projectDirectory.file("src/main/java/com/example/Config.kt").asFile
+val appConfigExampleFile = layout.projectDirectory.file("src/main/java/com/example/Config.kt.example").asFile
+if (!appConfigFile.exists() && appConfigExampleFile.exists()) {
+  appConfigExampleFile.copyTo(appConfigFile, overwrite = false)
+}
+
 android {
   namespace = "com.example"
   compileSdk = 36

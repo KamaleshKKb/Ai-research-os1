@@ -1,6 +1,6 @@
 package com.example
 
-// This is an EXAMPLE file. Do NOT put your real numbers here.
+// This is an EXAMPLE file. Do NOT put your real numbers or API keys here.
 // Copy this file to Config.kt and fill in your own values.
 // Config.kt is gitignored and will NEVER be committed to GitHub.
 
@@ -9,4 +9,13 @@ object AppConfig {
     const val NAGAD_NUMBER = "01XXXXXXXXX"
     const val WHATSAPP_NUMBER = "01XXXXXXXXX"
     const val SUPPORT_EMAIL = "your-email@gmail.com"
+
+    const val PRIMARY_PROVIDER = "GEMINI"
+    const val GEMINI_MODEL = "gemini-2.5-flash"
+    const val DEEPSEEK_MODEL = "deepseek-chat"
+    const val OPENAI_MODEL = "gpt-4o-mini"
+
+    const val DEEPSEEK_API_KEY = ""
+    const val OPENAI_API_KEY = ""
+    const val LLM_TIMEOUT_SECONDS = 30L
 }
