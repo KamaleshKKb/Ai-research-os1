@@ -1,6 +1,6 @@
 name: Build Android APK and AAB
 
-on:
+onon:
   workflow_dispatch:
   push:
     branches: [ main ]
